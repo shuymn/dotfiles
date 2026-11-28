@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795836835,
-        "narHash": "sha256-N5xu4wQAOE3WteSDe0i8OritfUuRhI+4Aa3tBVzqLwA=",
+        "lastModified": 1795881384,
+        "narHash": "sha256-FZrDkG5qJwMxlHNuP+gTFLr+chaJt86seXjfVWvt8uI=",
         "owner": "babarot",
         "repo": "nur-packages",
-        "rev": "89811449a1744ab33127f7843dae61783f118b20",
+        "rev": "622414f638852a0fb2bb098b73347f2ef0e22e0c",
         "type": "github"
       },
       "original": {
@@ -80,11 +80,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1795371335,
-        "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
+        "lastModified": 1795440876,
+        "narHash": "sha256-GW51Kwk3zVCD7/XRciUxdV0DIG+1RueWLbfdng2Y5Ss=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
+        "rev": "332be32d7d0c4a8958a51915e145e99171b16107",
         "type": "github"
       },
       "original": {
