@@ -1,22 +1,113 @@
-{ config, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   logFile = "${config.home.homeDirectory}/Library/Logs/rex-server.log";
+  updateLogFile = "${config.home.homeDirectory}/Library/Logs/rex-server-update.log";
+  serverDir = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer";
+  agentLabel = "org.nix-community.home.rex-server";
+
+  # Installs the server bundle that Rex.app carries, from the stable DMG. The
+  # swap and restart run detached and back to back: stopping the server ends
+  # the Rex pane this may run in, and a server left running beside a newer
+  # on-disk CLI stops answering clients that come in over ssh. A client that
+  # reconnects while the server is down can autostart a server outside launchd,
+  # so the restart repeats until launchd owns the running server.
+  rex-server-update = pkgs.writeShellApplication {
+    name = "rex-server-update";
+    runtimeInputs = [ pkgs.curl ];
+    text = ''
+      versions=${lib.escapeShellArg "${serverDir}/Versions"}
+      log=${lib.escapeShellArg updateLogFile}
+      job="gui/$(id -u)/${agentLabel}"
+      rex() { env -u REX_SERVER "$versions/Current/Rex Server.app/Contents/MacOS/rex" --autostart=false "$@"; }
+      build_of() { /usr/bin/defaults read "$1/Contents/Info.plist" CFBundleVersion 2>/dev/null || true; }
+      launchd_owns_server() {
+        local server agent
+        server=$(rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }')
+        agent=$(/bin/launchctl print "$job" | awk '$1 == "pid" { print $3 }')
+        [ -n "$server" ] && [ "$server" = "$agent" ]
+      }
+
+      # Usage: rex-server-update --activate [BUILD]; BUILD is staged in Current.new.
+      if [ "''${1-}" = --activate ]; then
+        trap "" HUP INT TERM
+        echo "== $(date) activating ''${2:-the installed build}"
+        if [ -n "''${2-}" ]; then
+          rm -rf "$versions/Current.old"
+          if [ -e "$versions/Current" ]; then mv "$versions/Current" "$versions/Current.old"; fi
+          mv "$versions/Current.new" "$versions/Current"
+          rm -rf "$versions/Current.old"
+        fi
+        for _ in 1 2 3; do
+          rex server stop || true
+          /bin/launchctl kickstart "$job"
+          sleep 3
+          if launchd_owns_server; then
+            rex server status | grep -E '^(pid|version):'
+            exit 0
+          fi
+        done
+        echo "launchd does not own the running Rex server; see rex server status." >&2
+        exit 1
+      fi
+
+      if ! /bin/launchctl print "$job" >/dev/null 2>&1; then
+        echo "$job is not loaded; log in to this Mac's desktop first." >&2
+        exit 1
+      fi
+      tmp=$(mktemp -d)
+      mnt="$tmp/mnt"
+      trap '/usr/bin/hdiutil detach -quiet "$mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+      curl -fL --progress-bar -o "$tmp/rex.dmg" \
+        https://blob.superlogical.com/download/rex-app/stable/latest.dmg
+      mkdir "$mnt"
+      /usr/bin/hdiutil attach -quiet -nobrowse -readonly -mountpoint "$mnt" "$tmp/rex.dmg"
+      helper="$mnt/Rex.app/Contents/Helpers/Rex Server.rex"
+      /usr/bin/codesign --verify --strict -R='identifier "com.superlogical.rex.server"
+        and anchor apple generic and certificate leaf[subject.OU] = "AG92C3PT77"' "$helper"
+
+      build=$(build_of "$helper")
+      case $build in
+        "" | *[!0-9]*)
+          echo "unexpected build number '$build' in $helper" >&2
+          exit 1
+          ;;
+      esac
+      if [ "$build" = "$(build_of "$versions/Current/Rex Server.app")" ]; then
+        if launchd_owns_server; then
+          echo "Rex server build $build is already installed and running."
+          exit 0
+        fi
+        build=""
+        echo "Build is current, but launchd does not own the running server; restarting it."
+      else
+        rm -rf "$versions/''${build:?}" "$versions/Current.new"
+        /usr/bin/ditto "$helper" "$versions/$build/Rex Server.app"
+        /usr/bin/ditto "$helper" "$versions/Current.new/Rex Server.app"
+        echo "Installed build $build."
+      fi
+
+      nohup "$0" --activate "$build" >>"$log" 2>&1 &
+      echo "Restarting the server in the background (log: $log)."
+    '';
+  };
 in
 {
   # Login flows (gh, Claude Code) open a browser on this Mac, where nobody sees
   # it; `true` swallows the URL, which they also print for the Mac in front.
   home.sessionVariables.BROWSER = "true";
 
+  home.packages = [ rex-server-update ];
+
   # Keeps a Rex server up from login so other Macs reach this one with `rex -S`.
-  # `rex server install` cannot start one on macOS yet, and Rex has no Homebrew
-  # cask or Nix package, so the RexServer bundle is copied in by hand from a Mac
-  # that has Rex.app; a newer Rex needs a fresh copy.
+  # Rex has no server-only build, Homebrew cask, or Nix package for macOS, and
+  # `rex server install` does not support macOS, so `rex-server-update` installs
+  # the bundle under serverDir; run it again for a newer Rex.
   launchd.agents.rex-server = {
     enable = true;
     config = {
       ProgramArguments = [
-        "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+        "${serverDir}/Versions/Current/Rex Server.app/Contents/MacOS/rex"
         "server"
         "run"
       ];
