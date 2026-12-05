@@ -11,7 +11,8 @@ let
   # the Rex pane this may run in, and a server left running beside a newer
   # on-disk CLI stops answering clients that come in over ssh. A client that
   # reconnects while the server is down can autostart a server outside launchd,
-  # so the restart repeats until launchd owns the running server.
+  # so for about 30 seconds the worker stops such a server until launchd owns
+  # the running one; past that it logs a failure, and a rerun restarts again.
   rex-server-update = pkgs.writeShellApplication {
     name = "rex-server-update";
     runtimeInputs = [ pkgs.curl ];
@@ -39,6 +40,10 @@ let
         echo "== $(date) activating ''${2:-the installed build}"
         old=$(server_pid)
         if [ -z "$old" ]; then old=$(agent_pid); fi
+        if [ "$old" = unknown ]; then
+          echo "cannot read the server or launchd state; nothing changed." >&2
+          exit 1
+        fi
         if [ -n "''${2-}" ]; then
           if [ -e "$versions/Current" ]; then
             rm -rf "$versions/Current.old"
