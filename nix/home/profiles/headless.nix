@@ -13,6 +13,9 @@ let
   # reconnects while the server is down can autostart a server outside launchd,
   # so for about 30 seconds the worker stops such a server until launchd owns
   # the running one; past that it logs a failure, and a rerun restarts again.
+  # Shells the restarted server restores into existing panes, and their
+  # children, get connection refused on the local network (macOS Local Network
+  # privacy) while new panes connect, so the command says to use new panes.
   rex-server-update = pkgs.writeShellApplication {
     name = "rex-server-update";
     runtimeInputs = [ pkgs.curl ];
@@ -108,6 +111,7 @@ let
 
       nohup "$0" --activate "$build" >>"$log" 2>&1 &
       echo "Restarting the server in the background (log: $log)."
+      echo "Programs in restored panes cannot reach the local network; run them in new panes."
     '';
   };
 in
