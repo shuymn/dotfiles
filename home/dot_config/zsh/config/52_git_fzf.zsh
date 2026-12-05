@@ -185,9 +185,13 @@ if has "ghq"; then
         return 1
       fi
     else
+      # Hide the ghq root in the list; fzf still returns the full path.
+      local ghq_root
+      ghq_root="$(ghq root)" || return
       repo_path=$(
         _ghq_list_without_worktrees | roots |
-          fzf --no-multi --preview 'eza -aT --level=2 --ignore-glob=.git -- {} | head -200' \
+          fzf --no-multi --delimiter / --with-nth "$(( ${#${(s:/:)ghq_root}} + 2 )).." \
+            --preview 'eza -aT --level=2 --ignore-glob=.git -- {} | head -200' \
             --preview-window='right:60%:wrap'
       ) || return
     fi
