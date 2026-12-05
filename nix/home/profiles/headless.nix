@@ -46,8 +46,16 @@ let
           echo "No LAN check configured (rex.lanCheckUrl in host.toml). If panes cannot reach the LAN: $reallow"
           return 0
         fi
-        if rex run --wait --focus=false --label "LAN check" -- \
-          zsh -lc "curl -sS -o /dev/null -m 5 $(printf %q "$lan_url")" >/dev/null; then
+        # A session of its own, because the worker may have no Rex session to inherit.
+        local session status=0
+        if ! session=$(rex new "LAN check"); then
+          echo "could not open a Rex session for the LAN check." >&2
+          return 1
+        fi
+        rex run -s "$session" --wait --focus=false -- \
+          zsh -lc "curl -sS -o /dev/null -m 5 $(printf %q "$lan_url")" >/dev/null || status=$?
+        rex kill "$session" || true
+        if [ "$status" -eq 0 ]; then
           echo "LAN check from a Rex pane reached $lan_url."
         else
           echo "LAN check from a Rex pane could not reach $lan_url. If it is up: $reallow" >&2
