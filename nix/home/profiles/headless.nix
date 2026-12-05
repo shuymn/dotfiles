@@ -21,11 +21,12 @@ let
       job="gui/$(id -u)/${agentLabel}"
       rex() { env -u REX_SERVER "$versions/Current/Rex Server.app/Contents/MacOS/rex" --autostart=false "$@"; }
       build_of() { /usr/bin/defaults read "$1/Contents/Info.plist" CFBundleVersion 2>/dev/null || true; }
+      server_pid() { rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }' || true; }
+      agent_pid() { /bin/launchctl print "$job" 2>/dev/null | awk '$1 == "pid" && $2 == "=" { print $3 }' || true; }
       launchd_owns_server() {
-        local server agent
-        server=$(rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }')
-        agent=$(/bin/launchctl print "$job" | awk '$1 == "pid" && $2 == "=" { print $3 }')
-        [ -n "$server" ] && [ "$server" = "$agent" ]
+        local server
+        server=$(server_pid)
+        [ -n "$server" ] && [ "$server" = "$(agent_pid)" ]
       }
 
       # Usage: rex-server-update --activate [BUILD]; BUILD is staged in Current.new.
@@ -33,21 +34,28 @@ let
         trap "" HUP INT TERM
         echo "== $(date) activating ''${2:-the installed build}"
         if [ -n "''${2-}" ]; then
-          rm -rf "$versions/Current.old"
-          if [ -e "$versions/Current" ]; then mv "$versions/Current" "$versions/Current.old"; fi
+          if [ -e "$versions/Current" ]; then
+            rm -rf "$versions/Current.old"
+            mv "$versions/Current" "$versions/Current.old"
+          fi
           mv "$versions/Current.new" "$versions/Current"
         fi
+        old=$(server_pid)
         rex server stop || true
         for _ in 1 2 3 4 5 6 7 8 9 10; do
           /bin/launchctl kickstart "$job" || true
           sleep 3
-          if launchd_owns_server; then
-            rex server status | grep -E '^(pid|version):' || true
+          server=$(server_pid)
+          agent=$(agent_pid)
+          if [ -n "$server" ] && [ "$server" = "$agent" ] && [ "$server" != "$old" ]; then
+            echo "launchd runs the Rex server as pid $server."
             rm -rf "$versions/Current.old"
             exit 0
           fi
-          # A server that answers but is not launchd's was autostarted by a client.
-          if rex server status >/dev/null 2>&1; then rex server stop || true; fi
+          # Stop the old server if it survived, or one a client autostarted outside launchd.
+          if [ -n "$server" ] && { [ "$server" != "$agent" ] || [ "$server" = "$old" ]; }; then
+            rex server stop || true
+          fi
         done
         echo "launchd does not own a running Rex server; the previous bundle, if any, is in Current.old." >&2
         exit 1
