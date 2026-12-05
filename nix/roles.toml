@@ -7,7 +7,7 @@ darwin = []
 home = []
 
 [personal-lite]
-darwin = ["dev", "lite"]
+darwin = ["dev", "lite", "flashspace"]
 home = ["dev"]
 
 [personal]
