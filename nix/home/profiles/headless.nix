@@ -24,7 +24,7 @@ let
       launchd_owns_server() {
         local server agent
         server=$(rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }')
-        agent=$(/bin/launchctl print "$job" | awk '$1 == "pid" { print $3 }')
+        agent=$(/bin/launchctl print "$job" | awk '$1 == "pid" && $2 == "=" { print $3 }')
         [ -n "$server" ] && [ "$server" = "$agent" ]
       }
 
@@ -36,18 +36,20 @@ let
           rm -rf "$versions/Current.old"
           if [ -e "$versions/Current" ]; then mv "$versions/Current" "$versions/Current.old"; fi
           mv "$versions/Current.new" "$versions/Current"
-          rm -rf "$versions/Current.old"
         fi
-        for _ in 1 2 3; do
-          rex server stop || true
-          /bin/launchctl kickstart "$job"
+        rex server stop || true
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          /bin/launchctl kickstart "$job" || true
           sleep 3
           if launchd_owns_server; then
-            rex server status | grep -E '^(pid|version):'
+            rex server status | grep -E '^(pid|version):' || true
+            rm -rf "$versions/Current.old"
             exit 0
           fi
+          # A server that answers but is not launchd's was autostarted by a client.
+          if rex server status >/dev/null 2>&1; then rex server stop || true; fi
         done
-        echo "launchd does not own the running Rex server; see rex server status." >&2
+        echo "launchd does not own a running Rex server; the previous bundle, if any, is in Current.old." >&2
         exit 1
       fi
 
