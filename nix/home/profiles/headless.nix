@@ -14,8 +14,8 @@ let
   # so for about 30 seconds the worker stops such a server until launchd owns
   # the running one; past that it logs a failure, and a rerun restarts again.
   # Shells the restarted server restores into existing panes, and their
-  # children, get connection refused on the local network (macOS Local Network
-  # privacy) while new panes connect, so the command says to use new panes.
+  # children, have been refused by LAN hosts that new panes reach, likely by
+  # macOS Local Network privacy, so the command says to retry in new panes.
   rex-server-update = pkgs.writeShellApplication {
     name = "rex-server-update";
     runtimeInputs = [ pkgs.curl ];
@@ -23,6 +23,7 @@ let
       versions=${lib.escapeShellArg "${serverDir}/Versions"}
       log=${lib.escapeShellArg updateLogFile}
       job="gui/$(id -u)/${agentLabel}"
+      lan_note="If a restored pane gets 'connection refused' from a LAN host, retry in a new Rex pane."
       rex() { env -u REX_SERVER "$versions/Current/Rex Server.app/Contents/MacOS/rex" --autostart=false "$@"; }
       build_of() { /usr/bin/defaults read "$1/Contents/Info.plist" CFBundleVersion 2>/dev/null || true; }
       server_pid() { rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }' || true; }
@@ -62,6 +63,7 @@ let
           agent=$(agent_pid)
           if [ -n "$server" ] && [ "$server" = "$agent" ] && [ "$server" != "$old" ]; then
             echo "launchd runs the Rex server as pid $server."
+            echo "$lan_note"
             rm -rf "$versions/Current.old"
             exit 0
           fi
@@ -109,9 +111,9 @@ let
         echo "Installed build $build."
       fi
 
-      nohup "$0" --activate "$build" >>"$log" 2>&1 &
       echo "Restarting the server in the background (log: $log)."
-      echo "Programs in restored panes cannot reach the local network; run them in new panes."
+      echo "$lan_note"
+      nohup "$0" --activate "$build" >>"$log" 2>&1 &
     '';
   };
 in
