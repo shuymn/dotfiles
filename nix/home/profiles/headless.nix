@@ -22,7 +22,11 @@ let
       rex() { env -u REX_SERVER "$versions/Current/Rex Server.app/Contents/MacOS/rex" --autostart=false "$@"; }
       build_of() { /usr/bin/defaults read "$1/Contents/Info.plist" CFBundleVersion 2>/dev/null || true; }
       server_pid() { rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }' || true; }
-      agent_pid() { /bin/launchctl print "$job" 2>/dev/null | awk '$1 == "pid" && $2 == "=" { print $3 }' || true; }
+      agent_pid() {
+        local out
+        out=$(/bin/launchctl print "$job" 2>/dev/null) || { echo unknown; return; }
+        awk '$1 == "pid" && $2 == "=" { print $3 }' <<<"$out"
+      }
       launchd_owns_server() {
         local server
         server=$(server_pid)
@@ -33,6 +37,8 @@ let
       if [ "''${1-}" = --activate ]; then
         trap "" HUP INT TERM
         echo "== $(date) activating ''${2:-the installed build}"
+        old=$(server_pid)
+        if [ -z "$old" ]; then old=$(agent_pid); fi
         if [ -n "''${2-}" ]; then
           if [ -e "$versions/Current" ]; then
             rm -rf "$versions/Current.old"
@@ -40,7 +46,6 @@ let
           fi
           mv "$versions/Current.new" "$versions/Current"
         fi
-        old=$(server_pid)
         rex server stop || true
         for _ in 1 2 3 4 5 6 7 8 9 10; do
           /bin/launchctl kickstart "$job" || true
@@ -53,7 +58,7 @@ let
             exit 0
           fi
           # Stop the old server if it survived, or one a client autostarted outside launchd.
-          if [ -n "$server" ] && { [ "$server" != "$agent" ] || [ "$server" = "$old" ]; }; then
+          if [ -n "$server" ] && [ "$agent" != unknown ] && { [ "$server" != "$agent" ] || [ "$server" = "$old" ]; }; then
             rex server stop || true
           fi
         done
