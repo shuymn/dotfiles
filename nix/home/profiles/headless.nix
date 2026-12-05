@@ -14,11 +14,11 @@ let
   # reconnects while the server is down can autostart a server outside launchd,
   # so for about 30 seconds the worker stops such a server until launchd owns
   # the running one; past that it logs a failure, and a rerun restarts again.
-  # After a switch to a new bundle, macOS keeps Rex Server listed under Local
-  # Network but refuses LAN connections from shells in its panes and from
-  # processes they detach, until the entry is turned off and on again. So the
-  # worker then checks the LAN from a Rex pane through a login shell and, on
-  # failure, asks for that toggle.
+  # After a switch to a new bundle, macOS has kept Rex Server listed under
+  # Local Network yet refused LAN connections from shells in its panes and from
+  # processes they detach, until the entry was turned off and on again. So the
+  # worker then checks the LAN from a Rex pane through a login shell that stays
+  # alive under curl and, on failure, asks for that toggle.
   rex-server-update = pkgs.writeShellApplication {
     name = "rex-server-update";
     runtimeInputs = [ pkgs.curl ];
@@ -53,7 +53,7 @@ let
           return 1
         fi
         rex run -s "$session" --wait --focus=false -- \
-          zsh -lc "curl -sS -o /dev/null -m 5 $(printf %q "$lan_url")" >/dev/null || status=$?
+          zsh -lc "curl -q -sS --noproxy '*' -o /dev/null -m 5 $(printf %q "$lan_url"); exit \$?" >/dev/null || status=$?
         rex kill "$session" || true
         if [ "$status" -eq 0 ]; then
           echo "LAN check from a Rex pane reached $lan_url."
