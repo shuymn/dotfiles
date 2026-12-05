@@ -101,8 +101,7 @@ let
         build=""
         echo "Build is current, but launchd does not own the running server; restarting it."
       else
-        rm -rf "$versions/''${build:?}" "$versions/Current.new"
-        /usr/bin/ditto "$helper" "$versions/$build/Rex Server.app"
+        rm -rf "$versions/Current.new"
         /usr/bin/ditto "$helper" "$versions/Current.new/Rex Server.app"
         echo "Installed build $build."
       fi
