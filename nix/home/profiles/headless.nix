@@ -1,6 +1,7 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, localConfig, ... }:
 
 let
+  lanCheckUrl = localConfig.rex.lanCheckUrl or "";
   logFile = "${config.home.homeDirectory}/Library/Logs/rex-server.log";
   updateLogFile = "${config.home.homeDirectory}/Library/Logs/rex-server-update.log";
   serverDir = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer";
@@ -13,9 +14,11 @@ let
   # reconnects while the server is down can autostart a server outside launchd,
   # so for about 30 seconds the worker stops such a server until launchd owns
   # the running one; past that it logs a failure, and a rerun restarts again.
-  # Shells the restarted server restores into existing panes, and their
-  # children, have been refused by LAN hosts that new panes reach, likely by
-  # macOS Local Network privacy, so the command says to retry in new panes.
+  # After a switch to a new bundle, macOS keeps Rex Server listed under Local
+  # Network but refuses LAN connections from shells in its panes and from
+  # processes they detach, until the entry is turned off and on again. So the
+  # worker then checks the LAN from a Rex pane through a login shell and, on
+  # failure, asks for that toggle.
   rex-server-update = pkgs.writeShellApplication {
     name = "rex-server-update";
     runtimeInputs = [ pkgs.curl ];
@@ -23,7 +26,8 @@ let
       versions=${lib.escapeShellArg "${serverDir}/Versions"}
       log=${lib.escapeShellArg updateLogFile}
       job="gui/$(id -u)/${agentLabel}"
-      lan_note="If a restored pane gets 'connection refused' from a LAN host, retry in a new Rex pane."
+      lan_url=${lib.escapeShellArg lanCheckUrl}
+      reallow="In System Settings > Privacy & Security > Local Network, turn Rex Server off and on."
       rex() { env -u REX_SERVER "$versions/Current/Rex Server.app/Contents/MacOS/rex" --autostart=false "$@"; }
       build_of() { /usr/bin/defaults read "$1/Contents/Info.plist" CFBundleVersion 2>/dev/null || true; }
       server_pid() { rex server status 2>/dev/null | awk '$1 == "pid:" { print $2 }' || true; }
@@ -36,6 +40,19 @@ let
         local server
         server=$(server_pid)
         [ -n "$server" ] && [ "$server" = "$(agent_pid)" ]
+      }
+      lan_check() {
+        if [ -z "$lan_url" ]; then
+          echo "No LAN check configured (rex.lanCheckUrl in host.toml). If panes cannot reach the LAN: $reallow"
+          return 0
+        fi
+        if rex run --wait --focus=false --label "LAN check" -- \
+          zsh -lc "curl -sS -o /dev/null -m 5 $(printf %q "$lan_url")" >/dev/null; then
+          echo "LAN check from a Rex pane reached $lan_url."
+        else
+          echo "LAN check from a Rex pane could not reach $lan_url. If it is up: $reallow" >&2
+          return 1
+        fi
       }
 
       # Usage: rex-server-update --activate [BUILD]; BUILD is staged in Current.new.
@@ -63,9 +80,9 @@ let
           agent=$(agent_pid)
           if [ -n "$server" ] && [ "$server" = "$agent" ] && [ "$server" != "$old" ]; then
             echo "launchd runs the Rex server as pid $server."
-            echo "$lan_note"
             rm -rf "$versions/Current.old"
-            exit 0
+            lan_check
+            exit
           fi
           # Stop the old server if it survived, or one a client autostarted outside launchd.
           if [ -n "$server" ] && [ "$agent" != unknown ] && { [ "$server" != "$agent" ] || [ "$server" = "$old" ]; }; then
@@ -111,8 +128,7 @@ let
         echo "Installed build $build."
       fi
 
-      echo "Restarting the server in the background (log: $log)."
-      echo "$lan_note"
+      echo "Restarting the server in the background; after reconnecting, read $log for the LAN check."
       nohup "$0" --activate "$build" >>"$log" 2>&1 &
     '';
   };

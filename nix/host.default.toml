@@ -14,3 +14,8 @@ role = "minimal"
 # [displays]
 # main = "Built-in Display"
 # secondary = "External Display"
+
+# Optional, devhost role: a LAN URL that rex-server-update fetches from a Rex pane
+# after restarting the server, to catch macOS dropping Rex Server's Local Network access.
+# [rex]
+# lanCheckUrl = "http://192.0.2.10:8080/"
