@@ -13,7 +13,8 @@ SETTINGS = REPO / "home/dot_claude/modify_private_settings.json"
 
 
 def managed_hooks():
-    return json.loads(re.search(r"\$managed := `\n(.*?)\n` \| mustFromJson", SETTINGS.read_text(), re.S).group(1))["hooks"]
+    raw = re.search(r"\$managed := `\n(.*?)\n` \| mustFromJson", SETTINGS.read_text(), re.S).group(1)
+    return json.loads(raw.replace("'\\''", "'"))["hooks"]
 
 
 class SettingsTest(unittest.TestCase):
@@ -30,12 +31,14 @@ class SettingsTest(unittest.TestCase):
                       "onFailure": "continue"}]}
     START = {"hooks": [{"type": "command", "command": "stack", "args": ["hook", "claude", "session-start"],
                         "timeout": 60, "onFailure": "continue"}]}
+    REX_START = {"hooks": [{"command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+                            "timeout": 5, "type": "command"}]}
 
     def assert_hooks(self, hooks):
         self.assertIn(self.GUARD, hooks["PreToolUse"])
         self.assertIn(self.GUARD_EXT, hooks["PreToolUse"])
         self.assertIn(self.ASK, hooks["PreToolUse"])
-        self.assertEqual(hooks["SessionStart"], [self.START])
+        self.assertEqual(hooks["SessionStart"], [self.START, self.REX_START])
         self.assertNotIn("Stop", hooks)
         commands = json.dumps(hooks)
         for retired in ("guard-agent-actions", "orchestration-context", "deny-rm", "attention-budget"):
