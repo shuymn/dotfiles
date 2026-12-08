@@ -1,6 +1,6 @@
 ---
 name: public-text
-description: Writing public-facing text: issues, PRs, Issue/PR comments, commits, code comments, or docs in a public repository, or any document or output published externally from a private repository.
+description: Writing public-facing text: issues, PRs, Issue/PR comments, commits, code comments, or docs in a public repository or one planned for publication, or any document or output published externally from a private repository.
 ---
 
 # 公開テキスト
