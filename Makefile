@@ -119,7 +119,7 @@ mise: ## Install mise-managed global tools
 	@MISE_LOCKED=1 $(MISE) install -C "$(HOME)"
 
 .PHONY: agents
-agents: ## Install missing shared agent skills and Claude Code plugins on dev roles
+agents: ## Sync shared agent skills and install missing Claude Code plugins on dev roles
 	@dev=$$($(CHEZMOI_CMD) execute-template '{{ has "dev" .homeProfiles }}') || exit 1; \
 	if [ "$$dev" = true ]; then \
 		$(MISE) exec -C "$(HOME)" -- sh "$(DOTPATH)/scripts/install-agents.sh"; \

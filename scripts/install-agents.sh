@@ -1,12 +1,15 @@
 #!/bin/sh
-# Install the shared agent skills and Claude Code plugins that are missing.
-# Installed ones are left alone, so updates stay manual (`skills update -g`,
-# `claude plugin update`). Run through `make agents`, which puts the mise tools
-# (skills, claude) on PATH.
+# Sync the declared shared agent skills and install missing Claude Code plugins.
+# Existing declared skills are left alone so updates stay manual (`skills update -g`,
+# `claude plugin update`), while undeclared skills tracked in ~/.agents/.skill-lock.json
+# and broken symlinks into ~/.agents/skills are pruned. Run through `make agents`,
+# which puts the mise tools (skills, claude) on PATH.
 set -eu
 
 agents_dir="$HOME/.agents/skills"
+lock_file="$HOME/.agents/.skill-lock.json"
 claude_dir="$HOME/.claude/skills"
+desired_skills=
 
 # install_skills <source> <name>...: install the named skills that lack the
 # shared copy or the Claude Code link, for Claude Code, Codex, and pi.
@@ -15,6 +18,7 @@ install_skills() {
 	shift
 	missing=
 	for name in "$@"; do
+		desired_skills="$desired_skills $name"
 		if [ ! -e "$agents_dir/$name" ]; then
 			missing="$missing $name"
 		elif [ ! -e "$claude_dir/$name" ]; then
@@ -34,10 +38,46 @@ install_skills() {
 	done
 }
 
+# prune_skills: remove skills-managed global skills no longer declared above,
+# plus any broken symlinks into ~/.agents/skills left behind by other agents.
+prune_skills() {
+	if [ -f "$lock_file" ]; then
+		locked=$(jq -r '.skills // {} | keys[]' "$lock_file")
+		stale=
+		for name in $locked; do
+			case " $desired_skills " in
+				*" $name "*) ;;
+				*) stale="$stale $name" ;;
+			esac
+		done
+		if [ -n "$stale" ]; then
+			# shellcheck disable=SC2086 # $stale is a word list
+			skills remove -g $stale -y
+			for name in $stale; do
+				if [ -e "$agents_dir/$name" ] || [ -L "$agents_dir/$name" ] || [ -e "$claude_dir/$name" ]; then
+					echo "install-agents: $name is still present after removal" >&2
+					exit 1
+				fi
+			done
+		fi
+	fi
+
+	for dir in "$claude_dir" "$HOME/.pi/agent/skills" "$HOME/.gemini/config/skills"; do
+		[ -d "$dir" ] || continue
+		for link in "$dir"/*; do
+			[ -L "$link" ] && [ ! -e "$link" ] || continue
+			case "$(readlink "$link")" in
+				*/.agents/skills/*) rm "$link" ;;
+			esac
+		done
+	done
+}
+
 install_skills shuymn/skills \
 	commit create-pr extensible-by-design simplify triage-review
 install_skills mattpocock/skills writing-for-agents
 install_skills cloudflare/security-audit-skill security-audit
+prune_skills
 
 # Rex's skill and session hook for Claude Code and Codex; rerunning is a no-op.
 # The Claude Code hook is also in modify_private_settings.json, which owns
