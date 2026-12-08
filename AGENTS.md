@@ -48,7 +48,8 @@ Sessions rewrite the live `~/.claude/skills/{hiden,toolchain,public-text}` in pl
 
 | Change | Required check or reference |
 | --- | --- |
-| hiden, `toolchain`, `public-text`, `wasure`, `steward` | `diff -rq "$(chezmoi source-path ~/.claude/skills/<name>)" ~/.claude/skills/<name>` is empty after `chezmoi add`; relative links in `references/` resolve. |
+| hiden, `toolchain`, `public-text`, `wasure` | `diff -rq "$(chezmoi source-path ~/.claude/skills/<name>)" ~/.claude/skills/<name>` is empty after `chezmoi add`; relative links in `references/` resolve. |
+| `steward` agent | `diff -q "$(chezmoi source-path ~/.claude/agents/steward.md)" ~/.claude/agents/steward.md` is empty after `chezmoi add`. |
 | Migrating unmanaged global CLIs | Run `make audit-cli-path` first; use PATH evidence to choose ownership. |
 | Adding or renaming mise tools | Write the tool as a major-version range (`node = "24"`) and run `mise lock` in `home/dot_config/mise`. |
 | Homebrew taps, formulae, or casks | Run `make check-brew` to check availability and compare installed formula leaves/casks with the generated Brewfile. |
