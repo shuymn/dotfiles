@@ -1,6 +1,6 @@
 ---
 name: public-text
-description: Writing text visible to anyone other than the human: docs, issues, PRs, Issue/PR comments, commits, or code comments in public repositories, team or organization private repositories, or externally published docs.
+description: Writing text visible to anyone other than the human, including public repositories, repositories planned for publication, team or organization private repositories, and externally published docs (issues, PRs, Issue/PR comments, commits, code comments, and docs).
 ---
 
 # 公開テキスト
@@ -9,10 +9,10 @@ description: Writing text visible to anyone other than the human: docs, issues, 
 
 ## 他者が閲覧できるテキスト共通
 
-- **読み手と情報量:** 語彙をその分野・リポジトリの用語に統一し、実際の読み手（人間かエージェントか。例: 利用者・同僚・レビュアーが読む `README` や PR と、次セッションのエージェントが読む tracking issue や `AGENTS.md`）がこのセッションの経緯なしに理解・判断できる情報量に絞る。
-- **本人の発言として書く（書き手の取り違え防止）:** Issue・PR・Issue/PR コメント・コミットは、本人のアカウントから投稿する本人の発言として記述する。本人を第三者として扱う書き方（例: 「本人の判断に委ねる」「人間の承認待ち」）、エージェントとしての視点や名乗り、エージェントの作業の仕方（例: セッション、委任、承認待ち）は書かない。決まったことは、決定とその技術的な理由を書く（例: 「この防御は外さず、次のバージョンを待つ」）。
+- **読み手と情報量:** 語彙をその分野・リポジトリの用語に統一し、実際の読み手（人間・エージェント・両方。例: 利用者・同僚・レビュアーが読む `README` や PR と、次セッションのエージェントが読む tracking issue や `AGENTS.md`）がこのセッションの経緯なしに理解・判断できる情報量に絞る。
+- **本人の発言として書く（書き手の取り違え防止）:** Issue・PR・Issue/PR コメント・コミットは、本人のアカウントから投稿する本人の発言として記述する。本人を第三者として扱う書き方（例: 「本人の判断に委ねる」「人間の承認待ち」）、エージェントとしての視点や名乗り、このセッションでのエージェントの作業経緯（例: セッション、委任、承認待ち）は書かない。決まったことは、決定とその技術的な理由を書く（例: 「この防御は外さず、次のバージョンを待つ」）。
 - **手元の環境・個人ツール:** ローカルパス、個人用の非公開資料とその場所、作業用のファイル、成果物を作るための個人ツール（例: デザインツール、エディタ）の選択と乗り換えは書かない。決定の記録（例: `decisions.md`）には、プロダクトのコードや運用が依存するものだけを書く。ツールの使い方は、その成果物の README に書けば足りる。
-- **閲覧範囲を超える情報:** リポジトリの閲覧権限より狭い機密情報、不要な個人情報（メールアドレス、無関係な他人のハンドル）は書かない。
+- **閲覧範囲を超える情報・個人情報:** その掲載先の読み手全員に共有できない機密情報、および個人情報（メールアドレス、他人のハンドル）は書かない。
 
 ## 外部公開テキストで追加して書かないもの
 
