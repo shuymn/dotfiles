@@ -3,7 +3,8 @@
 # Existing declared skills are left alone so updates stay manual (`skills update -g`,
 # `claude plugin update`), while undeclared skills tracked in ~/.agents/.skill-lock.json
 # and broken symlinks into ~/.agents/skills are pruned. Run through `make agents`,
-# which puts the mise tools (skills, claude) on PATH.
+# which puts the mise tools (skills, claude) on PATH and sets AGENTS_SKIP_AGY=1 on
+# work roles, where agy-plugin-cc (agy-run) stays uninstalled.
 set -eu
 
 agents_dir="$HOME/.agents/skills"
@@ -102,7 +103,7 @@ add_marketplace() {
 }
 add_marketplace claude-plugins-official anthropics/claude-plugins-official
 add_marketplace shuymn-codex shuymn/codex-plugin-cc
-add_marketplace shuymn-agy shuymn/agy-plugin-cc
+[ "${AGENTS_SKIP_AGY:-}" = 1 ] || add_marketplace shuymn-agy shuymn/agy-plugin-cc
 add_marketplace googlechrome GoogleChrome/modern-web-guidance
 
 installed=$(claude plugin list --json)
@@ -110,7 +111,7 @@ is_installed() {
 	printf '%s' "$installed" | jq -e --arg id "$1" 'any(.[]; .id == $id and .scope == "user")' >/dev/null
 }
 is_installed codex@shuymn-codex || claude plugin install codex@shuymn-codex
-is_installed agy@shuymn-agy || claude plugin install agy@shuymn-agy
+[ "${AGENTS_SKIP_AGY:-}" = 1 ] || is_installed agy@shuymn-agy || claude plugin install agy@shuymn-agy
 is_installed modern-web-guidance@googlechrome || claude plugin install modern-web-guidance@googlechrome
 # security-guidance reviews every stop with Opus; enable it per repository in
 # .claude/settings.local.json where security review is worth that cost.

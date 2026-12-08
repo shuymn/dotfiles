@@ -121,7 +121,9 @@ mise: ## Install mise-managed global tools
 .PHONY: agents
 agents: ## Sync shared agent skills and install missing Claude Code plugins on dev roles
 	@dev=$$($(CHEZMOI_CMD) execute-template '{{ has "dev" .homeProfiles }}') || exit 1; \
+	work=$$($(CHEZMOI_CMD) execute-template '{{ has "work" .homeProfiles }}') || exit 1; \
 	if [ "$$dev" = true ]; then \
+		if [ "$$work" = true ]; then export AGENTS_SKIP_AGY=1; fi; \
 		$(MISE) exec -C "$(HOME)" -- sh "$(DOTPATH)/scripts/install-agents.sh"; \
 	else \
 		echo "Skip agents: this role has no dev home profile"; \
