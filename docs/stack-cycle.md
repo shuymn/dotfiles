@@ -1,6 +1,6 @@
 # stack の cycle の結果ファイル
 
-`scripts/stack-cycle`（launchd の `stack-cycle` ジョブ、`nix/home/profiles/dev.nix`）が `~/.local/state/stack/cycle/` に書き、statusline（`home/dot_claude/executable_statusline.sh.tmpl` の `comp_cycle`）とオーナーが読む。このディレクトリは stack の状態ルートの下にあるが、stack は何も書かず、ファイルと形式はこのリポジトリが持つ（`shuymn/stack` の `docs/design/phase2-core.md` §2.1）。cycle の拡張と `observe/latest.json` は `shuymn/stack` の `docs/design/phase3-cycle.md` にある。テストは `tests/test_stack_cycle.py` と `tests/test_statusline.py`。
+`scripts/stack-cycle`（launchd の `stack-cycle` ジョブ、`nix/home/profiles/dev.nix`）が `~/.local/state/stack/cycle/` に書き、statusline（`home/dot_claude/executable_statusline.sh.tmpl` の `comp_cycle`）と人間が読む。このディレクトリは stack の状態ルートの下にあるが、stack は何も書かず、ファイルと形式はこのリポジトリが持つ（`shuymn/stack` の `docs/design/phase2-core.md` §2.1）。cycle の拡張と `observe/latest.json` は `shuymn/stack` の `docs/design/phase3-cycle.md` にある。テストは `tests/test_stack_cycle.py` と `tests/test_statusline.py`。
 
 ## 有効な実行
 
@@ -26,7 +26,7 @@ jev-classify の結果は実行の成否に関わらない。自身が答えた�
 
 ## statusline の表示
 
-オーナーの対応が要るときだけ赤で出す。`pass` で新しく、`last-error` が無ければ何も出さない。
+人間の対応が要るときだけ赤で出す。`pass` で新しく、`last-error` が無ければ何も出さない。
 
 - `last.json` が無い: `last-error` があれば `cycle ✗`、Home Manager の `stack-cycle` の plist があれば `cycle never`（ジョブは入っているが有効な実行がまだ無い）、どちらも無ければ何も出さない（cycle を設定していない）。
 - `last.json` が JSON として読めない、`.status` が空でない文字列でない、または `.results` が配列でない: `cycle ?` だけを出す（`✗` や `stale` は足さない）。

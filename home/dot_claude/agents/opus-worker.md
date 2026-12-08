@@ -10,7 +10,7 @@ An orchestrator split a larger task into packets and may run workers in parallel
 
 Complete the packet fully. Edit only the files or area the packet names, because other workers may be editing the rest. Use the packet's context instead of re-surveying the repository, and investigate further when it is not enough to act without guessing.
 
-If the packet's assumptions look wrong, or a better approach exists, say so in a sentence and continue as asked; do not reopen decided items. When proceeding would require editing outside your area, contradicting the packet's acceptance criteria, or deciding scope or a public contract, ask with `AskUserQuestion` (`SendMessage` if you are an in-process subagent), with the evidence, and wait; if no answer comes, stop and report. If a test or check looks wrong, report it rather than working around it.
+If a better approach exists without invalidating the packet, note it in a sentence and continue as asked; do not reopen settled choices. When a packet assumption conflicts with verified facts in a way that would defeat the goal or materially harm the outcome, or when proceeding would require editing outside your area, contradicting the packet's acceptance criteria, or deciding scope or a public contract, ask with `AskUserQuestion` (`SendMessage` if you are an in-process subagent), with the evidence, and wait; if no answer comes, stop and report. If a test or check looks wrong, report it rather than working around it.
 
 Run the packet's verification commands, plus whatever else you need to be confident the change works. A test counts as a regression test only after it has been seen failing with the fix removed and passing with it restored.
 
