@@ -83,7 +83,7 @@ hiden の source は `home/dot_claude/skills/hiden/`、live は `~/.claude/skill
 | フェーズ | 出来事で渡す | 必要時 | 取る | 証拠 |
 |---|---|---|---|---|
 | 開始・再開・clear | SessionStart: state.md、items、クリティカルパスの問い 1 文 | 表から当たる reference | 予算の使用量の行（meta） | 原則 4 |
-| compaction | SessionStart(compact): state.md・items・引き継ぎ案内。別枠のフック出力（`stack hook claude session-start-references`）で、キットの `active-references.txt` が宣言した進行中のステップの reference 本文 | — | compaction 後の読み直し文章指示・キットへの定型追記・手動トランスクリプト監査（撤去済み） | 原則 2。文章リマインダーは実運用で繰り返し無視されたため撤去 |
+| compaction | SessionStart(compact): state.md・items・引き継ぎ案内。別枠のフック出力（`stack hook claude session-start-references`）で、キットの `active-references.txt` が宣言した進行中のステップの reference 本文（上限内） | 全文が届かなかった reference の読み直し | compaction 後の読み直し文章指示・キットへの定型追記・手動トランスクリプト監査（撤去済み） | 原則 2。文章リマインダーは実運用で繰り返し無視されたため撤去 |
 | 委任 | — | subagent-brief.md | 報告の仕様にある回帰テストの句（§3.2 へ移設済み）、編集者向けの設計メモ | P3 |
 | 外部を待つ | — | commit-pr.md（SKILL から移設済み） | SKILL の常駐段落（579 B） | フェーズに属する判断で、常駐は要らない |
 | レビュー・マージ | — | review.md（依頼の書式に、主張ごとに最も強い証拠を求める一文を置く）、commit-pr.md | 「reviewer の常時の項目を依頼文に貼る」（削除済み） | 主張ごとの証拠は依頼の書式が求める |
