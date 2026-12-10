@@ -33,3 +33,14 @@ jev-classify の結果は実行の成否に関わらない。自身が答えた�
 - `.status` が `pass` 以外: `cycle <status> <N>`。`N` は `.results` 全体の `findings` の件数で、変更の数ではない（observe は `replay-change` を最大 20 件しか並べず、総数は `context` にある）。
 - `last-error` がある: `✗` を足す（表示中の結果は前回の有効な実行のもの）。
 - `last.json` の mtime が 36 時間より古い: `stale <日数>d` を足す（`pass` なら単独で出す）。
+
+## hiden と stack の連携仕様（正本参照）
+
+実行時の `hiden` には内部の仕組みや外部設計書の節番号を書かず、保守時の参照正本をここに集約する。
+
+- キットの配置（`[kit].root/<名前>/`）: `shuymn/stack` の `docs/design/phase2-core.md` §2.1。`briefs/` と `reviews/` は任意の置き場で、stack は読まない。
+- `attention/items.json` の形式・タグと `bin/board`: `shuymn/stack` の `docs/design/phase2-core.md` §4.1.1（`orchestrator` と `all` の項目を stack がコンテキストへ戻す。`worker` の項目は指示書へ本文で貼る）。
+- `active-references.txt` の形式、読めるパス、マーカーと上限: `shuymn/stack` の `docs/design/phase2-core.md` §4.1.1「Active references」と §4.2.1。
+- `stack kit open` と compaction 後に注入される内容: `shuymn/stack` の `docs/design/phase2-core.md` §4.2 step 7。
+- `stack pr merge` の `audit due (…): run steward on kit <slug>` 行の意味とディレクトリ解決: `shuymn/stack` の `docs/design/core-stages.md` §4.7「The due line」。
+- `stack-observe` が見逃しとして数える台帳の行書式: `shuymn/stack` の `docs/design/phase3-cycle.md` §3.3 の `ledgers`。
