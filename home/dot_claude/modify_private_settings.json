@@ -52,16 +52,6 @@ exec chezmoi execute-template --with-stdin '
     "defaultMode": "auto"
   },
   "hooks": {
-    "PostCompact": [
-      {
-        "hooks": [
-          {
-            "command": "~/.claude/hooks/log-compact-summary.sh",
-            "type": "command"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "hooks": [

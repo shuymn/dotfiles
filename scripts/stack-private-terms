@@ -6,8 +6,7 @@
 
 The terms are the private string values of the git-ignored host.toml (this checkout's, else the main checkout's), each
 line of ~/.config/stack/private-terms.local, and the T3 data directory fragments. Run by chezmoi on every apply, so
-this file holds no value and chezmoi never shows one in a diff or plan. scripts/kaizen/probe/build reads host_values
-and private_terms from here.
+this file holds no value and chezmoi never shows one in a diff or plan.
 
 Exit status: 0 written, 1 no host.toml in this checkout or the main one (no file is written), 2 an unreadable input
 or a git error.
