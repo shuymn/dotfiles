@@ -63,6 +63,7 @@ hiden の source は `home/dot_claude/skills/hiden/`、live は `~/.claude/skill
 
 - キットの配置（`[kit].root/<名前>/`）: `shuymn/stack` の `docs/design/phase2-core.md` §2.1。`briefs/` と `reviews/` は任意の置き場で、stack は読まない。
 - `attention/items.json` の形式・タグと `bin/board`: `shuymn/stack` の `docs/design/phase2-core.md` §4.1.1（`orchestrator` と `all` の項目を stack がコンテキストへ戻す。`worker` の項目は指示書へ本文で貼る）。
+- `active-references.txt` の形式、読めるパス、マーカーと上限: `shuymn/stack` の `docs/design/phase2-core.md` §4.1.1「Active references」と §4.2.1。
 - `stack kit open` と compaction 後に注入される内容: `shuymn/stack` の `docs/design/phase2-core.md` §4.2 step 7。
 - `stack pr merge` の `audit due (…): run steward on kit <slug>` 行の意味とディレクトリ解決: `shuymn/stack` の `docs/design/core-stages.md` §4.7「The due line」。
 - `stack-observe` が見逃しとして数える台帳の行書式: `shuymn/stack` の `docs/design/phase3-cycle.md` §3.3 の `ledgers`。
@@ -82,7 +83,7 @@ hiden の source は `home/dot_claude/skills/hiden/`、live は `~/.claude/skill
 | フェーズ | 出来事で渡す | 必要時 | 取る | 証拠 |
 |---|---|---|---|---|
 | 開始・再開・clear | SessionStart: state.md、items、クリティカルパスの問い 1 文 | 表から当たる reference | 予算の使用量の行（meta） | 原則 4 |
-| compaction | SessionStart(compact): state.md・items・引き継ぎ案内（将来的に必要な reference 本文の直接注入を検討: `shuymn/stack#143`） | — | compaction 後の読み直し文章指示・キットへの定型追記・手動トランスクリプト監査（撤去済み） | 原則 2。文章リマインダーは実運用で繰り返し無視されたため撤去 |
+| compaction | SessionStart(compact): state.md・items・引き継ぎ案内。別枠のフック出力（`stack hook claude session-start-references`）で、キットの `active-references.txt` が宣言した進行中のステップの reference 本文 | — | compaction 後の読み直し文章指示・キットへの定型追記・手動トランスクリプト監査（撤去済み） | 原則 2。文章リマインダーは実運用で繰り返し無視されたため撤去 |
 | 委任 | — | subagent-brief.md | 報告の仕様にある回帰テストの句（§3.2 へ移設済み）、編集者向けの設計メモ | P3 |
 | 外部を待つ | — | commit-pr.md（SKILL から移設済み） | SKILL の常駐段落（579 B） | フェーズに属する判断で、常駐は要らない |
 | レビュー・マージ | — | review.md（依頼の書式に、主張ごとに最も強い証拠を求める一文を置く）、commit-pr.md | 「reviewer の常時の項目を依頼文に貼る」（削除済み） | 主張ごとの証拠は依頼の書式が求める |
