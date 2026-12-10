@@ -87,7 +87,7 @@ rex=$(command -v rex ||
 	ls "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" 2>/dev/null ||
 	true)
 if [ -n "$rex" ]; then
-	"$rex" skill setup >/dev/null
+	"$rex" skill setup --session-naming=false >/dev/null
 	# Rex's xterm-rex terminfo entry, plus the ssh guard that sends a plain TERM
 	# to hosts without it (one Include line at the top of ~/.ssh/config).
 	"$rex" terminfo setup >/dev/null ||
