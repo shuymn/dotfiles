@@ -103,7 +103,7 @@ esac
 FAKE_REX = """#!/bin/sh
 set -eu
 case "$*" in
-"skill setup")
+"skill setup --session-naming=false")
 	mkdir -p "$HOME/.agents/skills/rex"
 	;;
 "terminfo setup")
