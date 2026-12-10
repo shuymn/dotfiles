@@ -42,3 +42,4 @@
 .config/ghostty/config.ghostty
 .config/herdr/config.toml
 .config/stack/handover/herdr.md
+.claude/hooks/ask-owner-checklist.sh

@@ -25,10 +25,6 @@ class SettingsTest(unittest.TestCase):
     GUARD_EXT = {"matcher": "Bash|PowerShell|Read|NotebookRead|Grep|Glob|mcp__pencil__execute",
                  "hooks": [{"type": "command", "command": "stack-guard", "args": ["hook", "claude", "pre-tool-use"],
                             "timeout": 5, "onFailure": "continue"}]}
-    # Suffix regex so it also matches hosts that expose the tool under a prefixed name.
-    ASK = {"matcher": "AskUserQuestion$",
-           "hooks": [{"type": "command", "command": "~/.claude/hooks/ask-owner-checklist.sh", "timeout": 15,
-                      "onFailure": "continue"}]}
     START = {"hooks": [{"type": "command", "command": "stack", "args": ["hook", "claude", "session-start"],
                         "timeout": 60, "onFailure": "continue"}]}
     REX_START = {"hooks": [{"command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
@@ -37,11 +33,10 @@ class SettingsTest(unittest.TestCase):
     def assert_hooks(self, hooks):
         self.assertIn(self.GUARD, hooks["PreToolUse"])
         self.assertIn(self.GUARD_EXT, hooks["PreToolUse"])
-        self.assertIn(self.ASK, hooks["PreToolUse"])
         self.assertEqual(hooks["SessionStart"], [self.START, self.REX_START])
         self.assertNotIn("Stop", hooks)
         commands = json.dumps(hooks)
-        for retired in ("guard-agent-actions", "orchestration-context", "deny-rm", "attention-budget"):
+        for retired in ("guard-agent-actions", "orchestration-context", "deny-rm", "attention-budget", "ask-owner-checklist"):
             self.assertNotIn(retired, commands)
 
     def test_settings_registration(self):
@@ -87,7 +82,7 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(out["hooks"], managed_hooks())
         self.assertEqual((out["model"], out["localOnly"]), ("sonnet", {"keep": True}))
         self.assertEqual(out["permissions"]["additionalDirectories"], ["/srv/shared"])
-        self.assertIn("Bash(git:*)", out["permissions"]["allow"])
+        self.assertEqual(out["permissions"]["allow"], ["mcp__pencil"])
 
 
 if __name__ == "__main__":

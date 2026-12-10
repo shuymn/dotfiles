@@ -15,47 +15,18 @@ exec chezmoi execute-template --with-stdin '
   },
   "permissions": {
     "allow": [
-      "Bash(go:*)",
-      "Bash(git:*)",
-      "Bash(make:*)",
-      "Bash(eza:*)",
-      "Bash(exa:*)",
-      "Bash(tree:*)",
-      "Bash(bat:*)",
-      "Bash(mkdir:*)",
-      "Bash(touch:*)",
-      "Bash(cp:*)",
-      "Bash(mv:*)",
-      "Bash(trash *)",
-      "Bash(ln:*)",
-      "Bash(chmod:*)",
-      "Bash(rg:*)",
-      "Bash(ag:*)",
-      "Bash(fd:*)",
-      "Bash(fzf:*)",
-      "Bash(zoxide:*)",
-      "Bash(z:*)",
-      "Bash(sort:*)",
-      "Bash(sed:*)",
-      "Bash(jq:*)",
-      "Bash(yq:*)",
-      "Bash(fx:*)",
-      "Bash(ping:*)",
-      "Bash(nslookup:*)",
-      "Bash(dig:*)",
-      "Bash(netstat:*)",
-      "Bash(lsof:*)",
-      "Bash(ps:*)",
-      "Bash(date:*)",
-      "Bash(whoami)",
-      "Bash(export:*)",
-      "Bash(history)",
-      "Bash(alias:*)",
       "mcp__pencil"
     ],
     "deny": [
-      "Bash(git reset --hard:*)",
-      "Bash(git checkout:*)",
+      "Read(~/.config/age/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Edit(~/.ssh/**)",
+      "Bash(sudo *)",
+      "Bash(git reset --hard *)",
+      "Bash(git checkout *)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
       "Bash(git *--no-verify*)",
       "Bash(*core.hooksPath*)",
       "Bash(*commit.gpgsign=false*)",
@@ -63,35 +34,15 @@ exec chezmoi execute-template --with-stdin '
       "Bash(git stash push*)",
       "Bash(git stash save*)",
       "Bash(git stash -*)",
+      "Bash(rm -rf .git)",
       "Bash(pkill *)",
       "Bash(killall *)",
-      "Bash(git push --force-with-lease origin main)",
-      "Bash(git push -f origin main)",
-      "Bash(rm -rf /)",
-      "Bash(rm -rf ~)",
-      "Bash(rm -rf ~/)",
-      "Bash(rm -rf .git)",
-      "Bash(sudo rm:*)",
-      "Bash(dd:*)",
-      "Bash(mkfs:*)",
-      "Bash(fdisk:*)",
-      "Bash(sudo dd:*)",
-      "Bash(sudo mkfs:*)",
-      "Bash(sudo fdisk:*)",
-      "Bash(sudo mount:*)",
-      "Bash(sudo umount:*)",
-      "Bash(chmod 777 /*)",
-      "Bash(sudo chmod 777:*)",
-      "Bash(sudo chown:*)",
-      "Bash(sudo -i:*)",
-      "Bash(sudo su:*)",
-      "Bash(docker system prune -af)",
-      "Bash(npm publish:*)",
-      "Bash(cargo publish:*)",
-      "Bash(deno publish:*)",
-      "Edit(~/.ssh/**)",
-      "Bash(git restore:*)",
-      "Bash(git clean:*)"
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(bun publish *)",
+      "Bash(cargo publish *)",
+      "Bash(deno publish *)",
+      "Bash(uv publish *)"
     ],
     "ask": [
       "Bash(*wrangler *deploy*)",
@@ -158,17 +109,6 @@ exec chezmoi execute-template --with-stdin '
             "type": "command",
             "command": "cardinal hook claude pre-tool-use",
             "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "AskUserQuestion$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/ask-owner-checklist.sh",
-            "timeout": 15,
-            "onFailure": "continue"
           }
         ]
       }
@@ -289,7 +229,7 @@ exec chezmoi execute-template --with-stdin '
 }
 ` | mustFromJson -}}
 {{- /* agy-run (agy-plugin-cc) stays off work roles; install-agents.sh skips it there too. */ -}}
-{{- if not (has "work" .homeProfiles) -}}
+{{- if not (and (hasKey . "homeProfiles") (has "work" .homeProfiles)) -}}
 {{-   $_ := set (get $defaults "extraKnownMarketplaces") "shuymn-agy" (dict "source" (dict "source" "github" "repo" "shuymn/agy-plugin-cc")) -}}
 {{-   $_ := set (get $defaults "enabledPlugins") "agy@shuymn-agy" true -}}
 {{- end -}}
