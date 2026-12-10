@@ -38,9 +38,10 @@ class SettingsTest(unittest.TestCase):
         self.assertIn(self.GUARD, hooks["PreToolUse"])
         self.assertIn(self.GUARD_EXT, hooks["PreToolUse"])
         self.assertEqual(hooks["SessionStart"], [self.START, self.REFERENCES, self.REX_START])
+        self.assertNotIn("PostCompact", hooks)
         self.assertNotIn("Stop", hooks)
         commands = json.dumps(hooks)
-        for retired in ("guard-agent-actions", "orchestration-context", "deny-rm", "attention-budget", "ask-owner-checklist"):
+        for retired in ("guard-agent-actions", "orchestration-context", "deny-rm", "attention-budget", "ask-owner-checklist", "log-compact-summary"):
             self.assertNotIn(retired, commands)
 
     def test_settings_registration(self):

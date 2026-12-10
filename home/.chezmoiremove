@@ -43,3 +43,5 @@
 .config/herdr/config.toml
 .config/stack/handover/herdr.md
 .claude/hooks/ask-owner-checklist.sh
+.claude/hooks/log-compact-summary.sh
+.local/share/gh-triage/default.yml
