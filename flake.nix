@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -26,7 +25,6 @@
       babarot-nur,
       home-manager,
       nix-darwin,
-      nixpkgs-unstable,
       ...
     }:
     let
@@ -39,8 +37,6 @@
         "1password-cli"
         "acli"
       ];
-      # Single source for the mise version used by Home Manager and CI lockfile regeneration.
-      miseFor = system: nixpkgs-unstable.legacyPackages.${system}.mise;
       mkDarwinConfiguration =
         localConfig:
         nix-darwin.lib.darwinSystem {
@@ -70,8 +66,8 @@
                     preCheck = "";
                   });
 
-                  # Use unstable mise until the 26.05 darwin pin includes the HTTP backend symlink fix.
-                  mise = miseFor localConfig.system;
+                  # Single source for the mise version used by Home Manager and CI lockfile regeneration.
+                  mise = final.callPackage ./nix/packages/mise.nix { };
 
                   inherit (babarot-nur.packages.${localConfig.system}) claude-recall;
                 })
@@ -103,7 +99,7 @@
       };
 
       packages.${defaultConfig.system} = {
-        mise = miseFor defaultConfig.system;
+        inherit (pkgs) mise;
         darwin-rebuild = nix-darwin.packages.${defaultConfig.system}.darwin-rebuild;
       };
 

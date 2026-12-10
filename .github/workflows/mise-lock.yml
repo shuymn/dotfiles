@@ -11,6 +11,7 @@ on:
       - main
     paths:
       - home/dot_config/mise/**
+      - nix/packages/mise.nix
       - .github/workflows/mise-lock.yml
 
 permissions: {}
@@ -38,9 +39,9 @@ jobs:
           set -eu
           lock=home/dot_config/mise/mise.lock
           git rev-parse --verify --quiet "${BASE_SHA:?}^{commit}" >/dev/null
-          # Run every tool when the config or this check changes; otherwise only
+          # Run every tool when the config, mise itself or this check changes; otherwise only
           # the tools whose [[tools.<name>]] entries differ from the base.
-          if ! git diff --quiet "$BASE_SHA" HEAD -- home/dot_config/mise/config.toml .github/workflows/mise-lock.yml ||
+          if ! git diff --quiet "$BASE_SHA" HEAD -- home/dot_config/mise/config.toml nix/packages/mise.nix .github/workflows/mise-lock.yml ||
             ! git show "$BASE_SHA:$lock" >"$RUNNER_TEMP/base.lock" 2>/dev/null; then
             : >"$RUNNER_TEMP/base.lock"
           fi
