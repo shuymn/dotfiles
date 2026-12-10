@@ -126,6 +126,18 @@ exec chezmoi execute-template --with-stdin '
         ]
       },
       {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "stack",
+            "args": ["hook", "claude", "session-start-references"],
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
         "hooks": [
           {
             "command": "/bin/sh -c '\''rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'\''",
