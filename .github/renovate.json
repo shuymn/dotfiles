@@ -27,6 +27,16 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*install \\S+@(?<currentValue>\\S+)"
       ],
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the official mise release binary and the digest of its macOS arm64 asset",
+      "managerFilePatterns": ["/^nix\\/packages\\/mise\\.nix$/"],
+      "matchStrings": [
+        "tag = \"(?<currentValue>v[^\"]+)\";\\s*sha256 = \"(?<currentDigest>[a-f0-9]{64})\";"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "depNameTemplate": "jdx/mise"
     }
   ],
   "packageRules": [
