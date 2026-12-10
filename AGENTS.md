@@ -33,7 +33,7 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 ### Renovate and mise Updates
 
 - Do not reintroduce Renovate self-hosting solely to pin Renovate; `.github/renovate-version` pins compatibility validation.
-- Keep Renovate's mise manager disabled; `.github/workflows/mise-update.yml` advances `mise.lock`. To opt a tool out of auto-updates, pin an exact version with a reason comment; major updates are manual range edits.
+- Leave Renovate's mise manager disabled, as the shared preset sets it; `.github/workflows/mise-update.yml` advances `mise.lock`. To opt a tool out of auto-updates, pin an exact version with a reason comment; major updates are manual range edits.
 - Keep that job free of tool installs and tool execution, because it also holds the maintainer App token (current repository, contents and pull-requests write). Never expose that App secret/token to `pull_request` workflows or let Renovate run mise through `allowedUnsafeExecutions`/`postUpgradeTasks`.
 
 ### Agent Knowledge Upkeep
