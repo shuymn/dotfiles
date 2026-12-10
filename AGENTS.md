@@ -13,13 +13,14 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 - Keep host-specific values in the git-ignored `host.toml`; keep `nix/host.default.toml` generic. Evaluate the flake as `path:<checkout>`, as the Makefile does, because a `git+file` flake cannot see `host.toml`. Never commit real usernames, home directories, host names, or ComputerName values.
 - Keep shared Git behavior in `home/dot_gitconfig`; identity, signing keys, allowed signers, and machine IDs belong in ignored local files under `~/.config/git/`.
 - Keep chezmoi age encryption enabled in root `.chezmoi.toml.tmpl`. Never manage or commit `~/.config/age/key.txt`; back it up out-of-band.
-- Activate Nix/Home Manager only through nix-darwin: `make switch` or `make converge`. Do not add standalone `homeConfigurations` or recommend `home-manager switch` unless non-Darwin support is requested.
+- Activate Nix/Home Manager only through nix-darwin: `make switch`, or `make converge` to apply chezmoi, nix-darwin, mise, and agent extras in order. Do not add standalone `homeConfigurations` or recommend `home-manager switch` unless non-Darwin support is requested.
 - Run `chezmoi apply` only when applying to the live home directory is intended; source edits alone do not imply activation.
 
 ### Configuration Ownership
 
 - Keep dotfile target state under `home/**` and Home Manager limited to environment declarations plus the targets and activation steps listed in `nix/ownership.nix`. Extending the list is an ownership migration: move one direction and remove the other writer in the same change.
-- Rerun `make chezmoi-config` after changing `host.toml`, `nix/roles.toml`, or root `.chezmoi.toml.tmpl`, because chezmoi keeps the rendered data.
+- Declare Nix daemon/client settings via `nix.settings` in `nix/darwin/profiles/common.nix`, not `home/dot_config/nix/nix.conf`.
+- Do not point managed targets back to repo-root dotfiles with symlink templates. Preserve root `.chezmoi.toml.tmpl` and `make chezmoi-config` so plain chezmoi commands use this checkout after bootstrap; rerun `make chezmoi-config` after changing `host.toml`, `nix/roles.toml`, or the template, because chezmoi keeps the rendered data.
 - Keep root-template helpers under `scripts/**` bootstrap-safe: invoke through `/bin/sh`, use POSIX sh unless the caller explicitly selects another shell, and do not require executable bits for rendering.
 
 ### Package and Editor Changes
@@ -40,7 +41,7 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 Sessions rewrite the live `~/.claude/skills/{hiden,toolchain,public-text}` in place; their source is `home/dot_claude/**` (`wasure` and `steward` are maintained directly in source). Left alone they drift back into sediment, so:
 
 - Sync: `chezmoi add` each live edit into the source. A deleted file also needs a `.chezmoiremove` line. A new skill joins the `for skill in …` list in `executable_statusline.sh.tmpl` and the diff step of `wasure`, or its drift is never reviewed.
-- Writing: before editing hiden, `toolchain`, `public-text`, `wasure` or `steward`, read `.stack/writing.md` (wording, splits, prune pass).
+- Writing: before editing hiden, `toolchain`, `public-text`, `wasure` or `steward`, read `.stack/writing.md` (wording, splits, prune pass). `stack-improve` reads it from the merged default branch through the `writing` key of `.stack/improve.toml`, so an edit takes effect at the next cycle run after it merges.
 
 ### Change-Specific Validation
 
