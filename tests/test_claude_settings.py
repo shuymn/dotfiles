@@ -27,13 +27,17 @@ class SettingsTest(unittest.TestCase):
                             "timeout": 5, "onFailure": "continue"}]}
     START = {"hooks": [{"type": "command", "command": "stack", "args": ["hook", "claude", "session-start"],
                         "timeout": 60, "onFailure": "continue"}]}
+    REFERENCES = {"matcher": "compact",
+                  "hooks": [{"type": "command", "command": "stack",
+                             "args": ["hook", "claude", "session-start-references"],
+                             "timeout": 10, "onFailure": "continue"}]}
     REX_START = {"hooks": [{"command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
                             "timeout": 5, "type": "command"}]}
 
     def assert_hooks(self, hooks):
         self.assertIn(self.GUARD, hooks["PreToolUse"])
         self.assertIn(self.GUARD_EXT, hooks["PreToolUse"])
-        self.assertEqual(hooks["SessionStart"], [self.START, self.REX_START])
+        self.assertEqual(hooks["SessionStart"], [self.START, self.REFERENCES, self.REX_START])
         self.assertNotIn("Stop", hooks)
         commands = json.dumps(hooks)
         for retired in ("guard-agent-actions", "orchestration-context", "deny-rm", "attention-budget", "ask-owner-checklist"):
