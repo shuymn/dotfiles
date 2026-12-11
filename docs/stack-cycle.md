@@ -1,6 +1,6 @@
 # stack の cycle の結果ファイル
 
-`scripts/stack-cycle`（launchd の `stack-cycle` ジョブ、`nix/home/profiles/dev.nix`）が `~/.local/state/stack/cycle/` に書き、statusline（`home/dot_claude/executable_statusline.sh.tmpl` の `comp_cycle`）と人間が読む。このディレクトリは stack の状態ルートの下にあるが、stack は何も書かず、ファイルと形式はこのリポジトリが持つ（`shuymn/stack` の `docs/design/phase2-core.md` §2.1）。cycle の拡張と `observe/latest.json` は `shuymn/stack` の `docs/design/phase3-cycle.md` にある。テストは `tests/test_stack_cycle.py` と `tests/test_statusline.py`。
+`scripts/stack-cycle`（launchd の `stack-cycle` ジョブ、`nix/home/profiles/dev.nix`）が `~/.local/state/stack/cycle/` に書き、statusline（`home/dot_claude/executable_statusline.sh.tmpl` の `comp_cycle`）と人間が読む。このディレクトリは stack の状態ルートの下にあるが、stack は何も書かず、ファイルと形式はこのリポジトリが持つ（`shuymn/stack` の `docs/design/cli-config.md`「File locations」）。cycle の拡張は `shuymn/stack` の `docs/design/cycle.md`、`observe/latest.json` は `docs/design/observe.md`「`latest.json`」にある。テストは `tests/test_stack_cycle.py` と `tests/test_statusline.py`。
 
 ## 有効な実行
 
@@ -9,7 +9,7 @@
 - 2 回とも終了コード 0 で、`stage` が `cycle`、`status` が `pass` か `warn` の JSON オブジェクトを 1 つだけ出す。
 - その `results` は呼んだ拡張の結果 1 件だけで、その拡張自身が答えたもの（`error` が空、`status` が `pass` か `warn`、`findings` が配列）。
 - observe に `latest-not-written` の finding が無く、`observe/latest.json` の `version` が 1 で `window.until` がジョブの開始時刻以降。
-- jev-classify と improve は有効な observe の後にだけ走る。jev-classify は improve の前に走るので、その週の報告は improve の結果に左右されない（`shuymn/stack` の `docs/design/phase4-jev.md` §3.2）。
+- jev-classify と improve は有効な observe の後にだけ走る。jev-classify は improve の前に走るので、その週の報告は improve の結果に左右されない（`shuymn/stack` の `docs/design/jev-classify.md`「Cycle wiring expectation」）。
 
 jev-classify の結果は実行の成否に関わらない。自身が答えた結果はそのまま、`PATH` に無ければ `skipped` に入れ、終了コード 0 以外や形の崩れた出力は `error` が `invalid output`、core が合成したエラーはその文の `warn` の結果にして合わせる。
 
@@ -38,9 +38,9 @@ jev-classify の結果は実行の成否に関わらない。自身が答えた�
 
 実行時の `hiden` には内部の仕組みや外部設計書の節番号を書かず、保守時の参照正本をここに集約する。
 
-- キットの配置（`[kit].root/<名前>/`）: `shuymn/stack` の `docs/design/phase2-core.md` §2.1。`briefs/` と `reviews/` は任意の置き場で、stack は読まない。
-- `attention/items.json` の形式・タグと `bin/board`: `shuymn/stack` の `docs/design/phase2-core.md` §4.1.1（`orchestrator` と `all` の項目を stack がコンテキストへ戻す。`worker` の項目は指示書へ本文で貼る）。
-- `active-references.txt` の形式、読めるパス、マーカーと上限: `shuymn/stack` の `docs/design/phase2-core.md` §4.1.1「Active references」と §4.2.1。
-- `stack kit open` と compaction 後に注入される内容: `shuymn/stack` の `docs/design/phase2-core.md` §4.2 step 7。
-- `stack pr merge` の `audit due (…): run steward on kit <slug>` 行の意味とディレクトリ解決: `shuymn/stack` の `docs/design/core-stages.md` §4.7「The due line」。
-- `stack-observe` が見逃しとして数える台帳の行書式: `shuymn/stack` の `docs/design/phase3-cycle.md` §3.3 の `ledgers`。
+- キットの配置（`[kit].root/<名前>/`）: `shuymn/stack` の `docs/design/kits.md`「Kit」。`briefs/` と `reviews/` は任意の置き場で、stack は読まない。
+- `attention/items.json` の形式・タグと `bin/board`: `shuymn/stack` の `docs/design/kits.md`「Kit context」（`orchestrator` と `all` の項目を stack がコンテキストへ戻す。`worker` の項目は指示書へ本文で貼る）。
+- `active-references.txt` の形式、読めるパス、マーカーと上限: `shuymn/stack` の `docs/design/compaction.md`「Active references」。
+- `stack kit open` と compaction 後に注入される内容: `shuymn/stack` の `docs/design/compaction.md`「Entry points compared」。
+- `stack pr merge` の `audit due (…): run steward on kit <slug>` 行の意味とディレクトリ解決: `shuymn/stack` の `docs/design/audit-due.md`「The due line」。
+- `stack-observe` が見逃しとして数える台帳の行書式: `shuymn/stack` の `docs/design/observe.md`「Sources」の review ledgers。
