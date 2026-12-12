@@ -1,6 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>shuymn/github-actions#main"],
+  "platformAutomerge": false,
   "minimumReleaseAge": "1 days",
   "lockFileMaintenance": {
     "schedule": ["at any time"],

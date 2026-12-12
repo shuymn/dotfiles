@@ -35,63 +35,38 @@ jobs:
         id: changes
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -eu
-          nix=false
-          mise=false
-          diff_mode=
           base=
           case "$EVENT_NAME" in
             pull_request)
               # actions/checkout checks out refs/pull/<n>/merge: HEAD^1 is the base branch tip.
               if git rev-parse --verify --quiet HEAD^2 >/dev/null; then
-                diff_mode=two_dot
                 base=HEAD^1
-              elif [ -n "$BASE_SHA" ] && git rev-parse --verify --quiet "$BASE_SHA^{commit}" >/dev/null; then
-                diff_mode=three_dot
-                base=$BASE_SHA
               fi
               ;;
             push)
-              case "$BEFORE_SHA" in
-                '' | *[!0-9a-f]* | 0000000000000000000000000000000000000000) ;;
-                *)
-                  if git rev-parse --verify --quiet "$BEFORE_SHA^{commit}" >/dev/null; then
-                    diff_mode=two_dot
-                    base=$BEFORE_SHA
-                  fi
-                  ;;
-              esac
+              if [ -n "$BEFORE_SHA" ] && git rev-parse --verify --quiet "$BEFORE_SHA^{commit}" >/dev/null; then
+                base=$BEFORE_SHA
+              fi
               ;;
           esac
 
-          if [ -z "$base" ]; then
-            nix=true
-            if [ "$EVENT_NAME" = pull_request ]; then
+          nix=true
+          mise=false
+          if [ -n "$base" ]; then
+            if git diff --quiet "$base" HEAD -- \
+              flake.nix flake.lock Makefile host.toml .chezmoiroot .chezmoi.toml.tmpl .config \
+              .github/workflows/ci.yml nix home scripts; then
+              nix=false
+            fi
+          fi
+          if [ "$EVENT_NAME" = pull_request ]; then
+            if [ -z "$base" ] || ! git diff --quiet "$base" HEAD -- \
+              home/dot_config/mise nix/packages/mise.nix .github/workflows/ci.yml; then
               mise=true
             fi
-          else
-            if [ "$diff_mode" = three_dot ]; then
-              git -c core.quotepath=false diff --name-only "$base...HEAD" >"$RUNNER_TEMP/changed-paths"
-            else
-              git -c core.quotepath=false diff --name-only "$base" HEAD >"$RUNNER_TEMP/changed-paths"
-            fi
-            while IFS= read -r path; do
-              case "$path" in
-                flake.nix | flake.lock | Makefile | .chezmoiroot | .chezmoi.toml.tmpl | .github/workflows/ci.yml | .config/* | nix/* | home/* | scripts/*)
-                  nix=true
-                  ;;
-              esac
-              if [ "$EVENT_NAME" = pull_request ]; then
-                case "$path" in
-                  nix/packages/mise.nix | .github/workflows/ci.yml | home/dot_config/mise/*)
-                    mise=true
-                    ;;
-                esac
-              fi
-            done <"$RUNNER_TEMP/changed-paths"
           fi
           echo "nix=$nix" >>"$GITHUB_OUTPUT"
           echo "mise=$mise" >>"$GITHUB_OUTPUT"
