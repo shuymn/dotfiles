@@ -70,7 +70,9 @@ spec:
         required_status_checks:
           strict_required_status_checks_policy: false
           contexts:
-            - context: automerge-gate/all-passed
+            - context: Check
+              app: github-actions
+            - context: security / betterleaks
               app: github-actions
   variables:
     - name: RENOVATE_APP_CLIENT_ID
@@ -92,5 +94,4 @@ spec:
         - actions/upload-artifact@*
         - oven-sh/setup-bun@*
         - DeterminateSystems/nix-installer-action@*
-        - pkgdeps/automerge-gate@*
     fork_pr_approval: all_external_contributors

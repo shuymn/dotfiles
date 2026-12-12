@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>shuymn/github-actions#main"],
-  "platformAutomerge": true,
   "minimumReleaseAge": "1 days",
   "lockFileMaintenance": {
     "schedule": ["at any time"],
@@ -44,13 +43,6 @@
       "description": "Use the repository-wide one-day stability period for npm updates",
       "matchDatasources": ["npm"],
       "minimumReleaseAge": "1 days"
-    },
-    {
-      "description": "Let GitHub auto-merge shared workflow digests: the automerge gate here waits for every check, and it reports only once auto-merge is enabled",
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["shuymn/github-actions"],
-      "matchUpdateTypes": ["digest"],
-      "platformAutomerge": true
     }
   ],
   "nix": {
