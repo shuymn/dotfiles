@@ -79,7 +79,7 @@ prune_skills() {
 }
 
 install_skills shuymn/skills \
-	commit create-pr extensible-by-design public-text reframe simplify toolchain triage-review
+	commit create-pr doc-vocabulary extensible-by-design public-text reframe simplify toolchain triage-review
 install_skills cloudflare/security-audit-skill security-audit
 prune_skills
 
