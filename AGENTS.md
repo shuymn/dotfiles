@@ -52,8 +52,4 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 | Nix or activation paths | Run `make check`. Run `make build` when the activated system changes. |
 | Chezmoi source state | Run `chezmoi diff`; inspect the intended home-directory changes without applying them. |
 
-### Documentation
-
-- Follow [.agents/skills/skill-vocabulary/SKILL.md](.agents/skills/skill-vocabulary/SKILL.md) for documentation role boundaries, information-control policy, language split, and unified technical vocabulary across `README.md`, `docs/**`, and agent guidelines.
-
 <!-- Maintenance: Update this file when skill or dotfile ownership changes. -->

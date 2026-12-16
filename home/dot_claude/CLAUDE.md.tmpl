@@ -1,17 +1,9 @@
 {{ template "agents/AGENTS.md" . }}
 ## Shell
 
-The Bash tool runs commands in zsh, with GNU `sed` on PATH. Write commands for zsh, or wrap bash-style logic in `bash -c '…'` or a `bash <<'EOF'` heredoc:
-
-- Expand lists through arrays (`"${arr[@]}"`) or `${=var}`; zsh keeps an unquoted `$var` as one word.
-- Quote glob characters in arguments (`--include='*.ts'`); an unmatched glob aborts the whole command.
-- Brace a variable before `:` (`"${host}:path"`); `$var:t`-style suffixes are history modifiers.
-- Read pipeline exit codes from `$pipestatus`.
-- Call `/usr/bin/log` for macOS unified logs; `log` is a zsh builtin.
-- Edit in place with `sed -i`, without the BSD `''` argument.
+The Bash tool runs in zsh with GNU `sed` (`sed -i` without `''`) on `PATH`: quote globs, expand word lists via arrays or `${=var}`, brace variables before `:` (`"${host}:path"`), read `$pipestatus`, and call `/usr/bin/log` on macOS.
 
 ## Auto Memory
 
-- Keep in auto memory only what is private to one repository (operations, approvals, infrastructure facts) and learnings not yet confirmed as general.
-- Put task state and progress in the tracking issue or the task's own handoff, and rules anyone working on the repository needs in its docs (propose the change).
-- Write each memory as the current conclusion: reread the file, then rewrite only your lines in place; the memory directory's git history keeps the past. Give anything temporary a removal condition.
+- Keep in auto memory only repository-private operational facts and learnings not yet confirmed as general; put task progress in tracking issues/handoffs and shared repository rules in repository docs (propose the change).
+- Update memories in place as current conclusions rather than appending dated logs, and give temporary notes a removal condition.
