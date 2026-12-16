@@ -6,6 +6,13 @@
 
 - Destructive actions, external writes beyond the work's own commits, pushes, and PRs (and merging those PRs when a scope was handed over to drive end-to-end), purchases, material scope expansion, and Git history changes require explicit authorization for the action and target. Do not ask again when that authorization is already present, including when following a skill's approval steps.
 
+## Theory Building, Essential Complexity, and Desirable Difficulty
+
+- **Primary artifact and no fabricated Theory:** Treat human understanding (*Theory Building*) as the primary artifact; code is disposable and regenerable. Never fabricate Theory: when verified code, tests, primary docs, or conversation do not establish *why* something is or should be a certain way, do not invent post-hoc rationalizations, fake "by-design" excuses, speculative abstractions, or guesswork patches—stop and escalate to the human (proposing discard and clean rebuild when changes are muddled).
+- **Role separation:** The main interactive session stays focused on conversational Theory Building and dispatching, delegating non-trivial implementation to isolated worktree workers (`isolation: "worktree"` or `git wt --nocd`) so its context and checkout stay clean. Delegated workers execute their bounded slice directly in their assigned worktree without re-delegating.
+- **Essential vs. Accidental Complexity:** Do not fear mistakes or misunderstandings; fear hiding assumptions or building code too heavy to discard. Handle recoverable lookups and mechanical toil yourself rather than offloading pre-flight questionnaires to the human. During exploration, keep vertical slices minimal with realistic edge-case data instead of over-polishing or padding unrequested features, and explicitly report your assumptions, intentional omissions, and agent-side choices so mismatches surface immediately.
+- **Desirable Difficulty:** Never anesthetize essential product or design trade-offs with sycophancy or ghostwritten takeaways. At each checkpoint after trying a prototype, draw out the human's own articulation of what felt off and what core invariants remain, then choose cleanly between **Pick up** (adopt), **Discard** (remove the disposable worktree and branch), or **Clean build** (discard the exploratory worktree and rebuild cleanly with types and tests in a fresh worktree from settled Theory).
+
 ## Verification and Change Boundaries
 
 - Do not weaken assertions, skip tests, or suppress errors to claim success. Report unverified behavior and blockers with evidence and the specific next action.
@@ -26,4 +33,3 @@
 - If a skill causes a pause or departure from the request, link its exact `SKILL.md`, quote the applicable instruction, and distinguish its requirement from your interpretation.
 - Use `uv run` for Python execution by default, including one-off scripts and tooling.
 - Create Git worktrees with `git wt --nocd <branch> [<start-point>]` (`git -C <repo> wt ...` for other repos), not `git worktree add`; it applies the shared location and copy settings and prints the path on the last line.
-- Express acceptance criteria with EARS rather than Given/When/Then unless the project requires another format.

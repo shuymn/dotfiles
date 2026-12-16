@@ -36,19 +36,16 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 - Leave Renovate's mise manager disabled, as the shared preset sets it; `.github/workflows/mise-update.yml` advances `mise.lock`. To opt a tool out of auto-updates, pin an exact version with a reason comment; major updates are manual range edits.
 - Keep that job free of tool installs and tool execution, because it also holds the maintainer App token (current repository, contents and pull-requests write). Never expose that App secret/token to `pull_request` workflows or let Renovate run mise through `allowedUnsafeExecutions`/`postUpgradeTasks`.
 
-### Agent Knowledge Upkeep
+### Agent Configuration Ownership
 
-Sessions rewrite the live `~/.claude/skills/{hiden,toolchain,public-text}` in place; their source is `home/dot_claude/**` (`wasure` and `steward` are maintained directly in source). Left alone they drift back into sediment, so:
-
-- Sync: `chezmoi add` each live edit into the source. A deleted file also needs a `.chezmoiremove` line. A new skill joins the `for skill in …` list in `executable_statusline.sh.tmpl` and the diff step of `wasure`, or its drift is never reviewed.
-- Writing: before editing hiden, `toolchain`, `public-text`, `wasure` or `steward`, read `.stack/writing.md` (wording, splits, prune pass). `stack-improve` reads it from the merged default branch through the `writing` key of `.stack/improve.toml`, so an edit takes effect at the next cycle run after it merges.
+- Shared global agent guidelines live in `home/.chezmoitemplates/agents/AGENTS.md` and render into `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.pi/agent/AGENTS.md`.
+- Shared portable skills live in `shuymn/skills` and are synced/pruned across Claude Code, Codex, and pi by `scripts/install-agents.sh` (`make agents`). Do not manage copies of `shuymn/skills` entries under `home/dot_claude/skills/**`; retiring a formerly chezmoi-managed file still needs a `home/.chezmoiremove` line unless another installer (`make agents`) owns that target path.
 
 ### Change-Specific Validation
 
 | Change | Required check or reference |
 | --- | --- |
-| hiden, `toolchain`, `public-text`, `wasure` | `diff -rq "$(chezmoi source-path ~/.claude/skills/<name>)" ~/.claude/skills/<name>` is empty after `chezmoi add`; relative links in `references/` resolve. |
-| `steward` agent | `diff -q "$(chezmoi source-path ~/.claude/agents/steward.md)" ~/.claude/agents/steward.md` is empty after `chezmoi add`. |
+| `scripts/install-agents.sh`, Claude settings, or statusline | Run `uv run python -m unittest discover -s tests`. |
 | Migrating unmanaged global CLIs | Run `make audit-cli-path` first; use PATH evidence to choose ownership. |
 | Adding or renaming mise tools | Run `mise lock` in `home/dot_config/mise`. |
 | Homebrew taps, formulae, or casks | Run `make check-brew`. |
@@ -57,6 +54,6 @@ Sessions rewrite the live `~/.claude/skills/{hiden,toolchain,public-text}` in pl
 
 ### Documentation
 
-- Follow [.agents/skills/skill-vocabulary/SKILL.md](.agents/skills/skill-vocabulary/SKILL.md) for documentation role boundaries, information-control policy, language split, and unified technical vocabulary across `README.md`, `docs/**`, and `home/dot_claude/skills/**`.
+- Follow [.agents/skills/skill-vocabulary/SKILL.md](.agents/skills/skill-vocabulary/SKILL.md) for documentation role boundaries, information-control policy, language split, and unified technical vocabulary across `README.md`, `docs/**`, and agent guidelines.
 
 <!-- Maintenance: Update this file when skill or dotfile ownership changes. -->
