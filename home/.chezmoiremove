@@ -45,3 +45,10 @@
 .claude/hooks/ask-owner-checklist.sh
 .claude/hooks/log-compact-summary.sh
 .local/share/gh-triage/default.yml
+.claude/skills/hiden
+.claude/skills/wasure
+.claude/agents/steward.md
+.claude/agents/opus-worker.md
+.config/stack/handover/t3.md
+.config/stack/handover/rex.md
+.config/stack/private-terms
