@@ -127,52 +127,15 @@ comp_location() {
   echo "$out"
 }
 
-# Mark knowledge written by sessions but not yet reviewed with /wasure
+# Mark uncommitted auto-memory edits when the project's memory directory is git-tracked
 comp_pending() {
-  local root=$1 marks=""
-  local skill
-  for skill in hiden toolchain public-text; do
-    if ! diff -rq {{ joinPath .chezmoi.sourceDir "dot_claude/skills" | quote }}"/$skill" "$HOME/.claude/skills/$skill" >/dev/null 2>&1; then
-      marks+=" hiden"
-      break
-    fi
-  done
+  local root=$1
   if [ -n "$root" ]; then
     local mem="$HOME/.claude/projects/${root//[^a-zA-Z0-9]/-}/memory"
     if [ -d "$mem/.git" ] && [ -n "$(git -C "$mem" status --porcelain 2>/dev/null)" ]; then
-      marks+=" memory"
+      PARTS+="${SEP}${YELLOW}✎ memory${R}"
     fi
   fi
-  if [ -n "$marks" ]; then
-    PARTS+="${SEP}${YELLOW}✎${marks}${R}"
-  fi
-}
-
-# Show the stack cycle (scripts/stack-cycle keeps last.json and last-error) only when it needs the owner: a
-# non-pass result, a failed latest run, or no valid run for over 36 h
-comp_cycle() {
-  local dir=$HOME/.local/state/stack/cycle parts=()
-  if [ ! -e "$dir/last.json" ]; then
-    if [ -e "$dir/last-error" ]; then
-      PARTS+="${SEP}${RED}cycle ✗${R}"
-    elif [ -e "$HOME/Library/LaunchAgents/org.nix-community.home.stack-cycle.plist" ]; then
-      PARTS+="${SEP}${RED}cycle never${R}"
-    fi
-    return 0
-  fi
-  local status count mtime age
-  IFS=$'\t' read -r status count < <(jq -r 'select((.status | type) == "string" and .status != ""
-    and (.results | type) == "array") | [.status, ([.results[] | .findings? | arrays | length] | add // 0)] | @tsv' \
-    "$dir/last.json" 2>/dev/null) || { PARTS+="${SEP}${RED}cycle ?${R}"; return 0; }
-  [ "$status" = pass ] || parts+=("$status $count")
-  [ -e "$dir/last-error" ] && parts+=("✗")
-  mtime=$(date -r "$dir/last.json" +%s 2>/dev/null) || mtime=""
-  if [ -n "$mtime" ]; then
-    age=$(($(date +%s) - mtime))
-    [ "$age" -gt $((36 * 3600)) ] && parts+=("stale $((age / 86400))d")
-  fi
-  [ ${#parts[@]} -gt 0 ] || return 0
-  PARTS+="${SEP}${RED}cycle ${parts[*]}${R}"
 }
 
 # ── Main ─────────────────────────────────────────────────────────
@@ -182,7 +145,6 @@ PARTS="$(comp_location)"
 # Worktrees share the main checkout's memory, so resolve the root from the common git dir
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
 comp_pending "${common:+${common%/.git}}"
-comp_cycle
 
 append_dot "ctx" ".context_window.used_percentage" 80 30
 append_rate "5h" ".rate_limits.five_hour"

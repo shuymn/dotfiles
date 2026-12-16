@@ -1,35 +1,35 @@
 ---
 name: skill-vocabulary
-description: Standardize writing policies and technical vocabulary across repository documentation (README.md, docs/**) and agent-facing documents (home/dot_claude/skills/**, AGENTS.md, etc.). Use when creating, editing, or proofreading documentation or skills.
+description: Standardize writing policies and technical vocabulary across repository documentation (README.md, docs/**) and agent-facing documents (.agents/skills/**, AGENTS.md, etc.). Use when creating, editing, or proofreading documentation or skills.
 ---
 
 # Skill Vocabulary
 
-リポジトリ内の文書（`README.md`、`docs/**`、`AGENTS.md`、`home/dot_claude/skills/**` など）を、言い換えのない標準技術用語で一貫して執筆・校正するための基準。
+リポジトリ内の文書（`README.md`、`docs/**`、`AGENTS.md`、`.agents/skills/**` など）を、言い換えのない標準技術用語で一貫して執筆・校正するための基準。
 
 ## 文書の役割と情報量コントロール
 
 - **執筆の順序と情報量コントロール（共通）:** 文章は読み手に伝わらなければ意味がない。自分がやったことや知っていることを書き散らさず、①まず語彙を整理・統一し（1 概念 1 語、分野・コードベースの標準用語に揃える）、②媒体（`.md`、Issue、PR、Issue/PR コメント）から機械的に決め打ちせず、その文章の実際の読み手（`人間` か `エージェント` か、両方か）と何を伝えるかを都度定め（例: 同じ Issue でも利用者・保守者への提案と、次セッション向けの tracking issue では読み手が異なる）、③その読み手が理解・判断するのに適切な情報量に絞る。
   - **読み手が `人間`:** セッションの経緯を持たない相手に論点が伝わるよう、統一した用語で自己完結かつ読み通せる構造・分量で書く。
   - **読み手が `エージェント`:** エージェント自身がコードベース・設定・git 履歴・テストや事前学習・標準的な知識から導けない暗黙的・非自明な制約・境界・引き継ぎ状態だけに絞り、調べれば分かる詳細や陳腐化しやすい一覧・個別メモは書かない。
-- **共通制約:** ボキャブラリ統一（標準技術用語）、公開制約（[public-text](../../../home/dot_claude/skills/public-text/SKILL.md)）、現行状態の維持（変更時は現時点の仕様・結論へ書き換え、古い経緯の追記や日記化をしない）。
+- **共通制約:** ボキャブラリ統一（標準技術用語）、公開制約（`public-text` スキル）、現行状態の維持（変更時は現時点の仕様・結論へ書き換え、古い経緯の追記や日記化をしない）。
 - **文書の役割区分（5 区分）:**
   1. **入口・ブートストラップ（`README.md`）:** 日本語。目的・3 ツール分担・新規 Mac 立ち上げ・日常入口コマンドと正本への導線だけを持つ。
   2. **設計・運用不変条件（`docs/**`）:** 日本語。コードからは読み取りにくい設計根拠・制約・比較を残す。
   3. **リポジトリ保守契約（`AGENTS.md`）:** 英語。所有権境界・禁止事項・変更種別ごとの必須検証を固定する。
-  4. **横断の常駐ガードレール（`home/.chezmoitemplates/agents/AGENTS.md`、`CLAUDE.md.tmpl`、`agents/*.md`、`handover/*.md`）:** 英語。全リポジトリ共通の行動境界・環境制約・役割定義を最小限に保つ。
-  5. **必要時参照のスキル（`home/dot_claude/skills/**`、`.agents/skills/**`）:** 日本語。実行時の行動を変える判断基準・適用境界・手順・参照先だけを書く（文字通りの解釈を前提に、lost judgment 防止・例示括弧への `例:`・境界を示すときだけの `Why`・一時的規則への撤去条件を守る）。スキルやフック・周辺ツールの内部の仕組み解説、編集者向け設計メモ、外部設計書との対応表はスキルに混ぜず `docs/**` に置く。
+  4. **横断の常駐ガードレール（`home/.chezmoitemplates/agents/AGENTS.md`、`CLAUDE.md.tmpl`）:** 英語。全リポジトリ共通の行動境界・環境制約・役割定義を最小限に保つ。
+  5. **必要時参照のスキル（`.agents/skills/**`）:** 実行時の行動を変える判断基準・適用境界・手順・参照先だけを書く（文字通りの解釈を前提に、lost judgment 防止・例示括弧への `例:`・境界を示すときだけの `Why`・一時的規則への撤去条件を守る）。内部の仕組み解説や設計メモはスキルに混ぜず `docs/**` に置く。
 
 ## 原則
 
 - **標準技術用語を優先する:** 事前学習の概念に直結する技術用語（`worktree`、`バックグラウンド`、`コンテキスト`、`エッジケース`、`プロパティベーステスト` など）を使い、文学的・和製的な言い換え（`木`、`根`、`見回り`、`清潔`、`番人`、`指紋` など）を避ける。
 - **1 概念 1 語:** 同じ概念に別語を混ぜない。1 語が複数概念を兼ねて衝突している語は意味ごとに分離する。
 - **判断を落とさない（lost judgment 防止）:** 言い換えで規則の適用範囲や条件を狭めたり曖昧にしたりしない。
-  - 全サブエージェント（例: `worker`・`reviewer`・`steward`・設計エージェント）を指す箇所を `worker` に狭めない（`子セッション` を使う）。
+  - 全サブエージェント（例: `worker`・`reviewer`）を指す箇所を `worker` に狭めない（`子セッション` を使う）。
   - 本番コード・対象実装の実行を求める箇所を「同等」にぼかさない。
   - 有効性チェックや差分の出所確認では「どの既存パスと同じチェックか」「自分の変更に由来するか」の条件を残す。
   - パーサー出力の例は AST だけに狭めず `パーサーの構文木や DOM ツリー` とする。
-- **関連規則との整合:** 上記の「文書の役割と情報量コントロール」、`.stack/writing.md`（文字通りの解釈、例示括弧への `例:`、境界を示すときだけの `Why`）、`public-text` に従う。
+- **関連規則との整合:** 上記の「文書の役割と情報量コントロール」（文字通りの解釈、例示括弧への `例:`、境界を示すときだけの `Why`）および `public-text` スキルに従う。
 
 ## 用語対照表
 
@@ -102,10 +102,10 @@ description: Standardize writing policies and technical vocabulary across reposi
 
 ## 手順
 
-1. 対象の `README.md`、`docs/**/*.md`、`home/dot_claude/skills/**/*.md` を走査し、対照表の「避ける語」と多義語の混在を洗い出す。
+1. 対象の `README.md`、`docs/**/*.md`、`.agents/skills/**/*.md` を走査し、対照表の「避ける語」と多義語の混在を洗い出す。
 2. 依頼がレビュー・校正の指摘のみなら、ファイルを編集せず該当箇所と置換案を返す。作成・編集の依頼なら、意味と境界を保ったまま正規語へ置換し、見出し名を変えた場合はリポジトリ内で見つかった参照（例: 他スキル、`docs/`）も同時に更新する。
 3. 編集した場合は次をすべて確認して完了とする:
-   - 編集した文書と `home/dot_claude/skills/**` の相対 Markdown リンクがすべて解決する。
+   - 編集した文書と `.agents/skills/**` の相対 Markdown リンクがすべて解決する。
    - 変更した旧見出し・旧ファイル名への残存参照がない。
-   - 差分が `git diff --check` と `public-text` スキルに適合する（公開前の `stack-public check` 実行はコミット・PR 公開手順に委ねる）。
-   - Agent 向け文書の複数ファイルにまたがる書き換えでは、オーケストレーターがレビューで lost judgment（条件の狭まり・抜け）がないか確認する（worker は差分と検証結果を返すまでとする）。
+   - 差分が `git diff --check` と `public-text` スキルに適合する。
+   - Agent 向け文書の複数ファイルにまたがる書き換えでは、lost judgment（条件の狭まり・抜け）がないか確認する。

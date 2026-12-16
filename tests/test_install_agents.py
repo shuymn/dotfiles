@@ -202,7 +202,7 @@ class InstallAgentsTests(unittest.TestCase):
     def test_prunes_broken_agent_skill_symlinks_only(self):
         self.seed_declared()
         pi_broken = self.symlink(".pi/agent/skills/grilling", "../../../.agents/skills/grilling")
-        pi_valid = self.symlink(".pi/agent/skills/writing-for-agents", "../../../.agents/skills/writing-for-agents")
+        pi_valid = self.symlink(f".pi/agent/skills/{DECLARED_SKILLS[0]}", f"../../../.agents/skills/{DECLARED_SKILLS[0]}")
         gemini_broken = self.symlink(".gemini/config/skills/proofread", "../../../.agents/skills/proofread")
         # Broken symlink pointing outside ~/.agents/skills must not be touched.
         nix_broken = self.symlink(".claude/skills/claude-recall", "/nonexistent/nix/profile/claude-recall")
@@ -239,6 +239,19 @@ class InstallAgentsTests(unittest.TestCase):
         self.assertTrue(self.read_log()[0].startswith("add -g "))
         self.assertIn(first, self.read_log()[0])
         self.assertNotIn(second, self.read_log()[0])
+
+    def test_migrates_legacy_plain_directory_in_claude_skills_to_symlink(self):
+        self.seed_declared()
+        target = DECLARED_SKILLS[0]
+        legacy_dir = self.home / ".claude/skills" / target
+        legacy_dir.unlink()
+        legacy_dir.mkdir()
+        (legacy_dir / "SKILL.md").write_text("legacy chezmoi copy\n")
+
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(legacy_dir.is_symlink())
+        self.assertEqual(os.readlink(legacy_dir), f"../../.agents/skills/{target}")
 
     def test_fails_when_retired_skill_remains_after_remove(self):
         self.seed_declared(extra_locked=("grilling",))

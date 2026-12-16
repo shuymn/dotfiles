@@ -69,30 +69,6 @@ exec chezmoi execute-template --with-stdin '
         "matcher": "Bash"
       },
       {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "stack",
-            "args": ["hook", "claude", "pre-tool-use"],
-            "timeout": 5,
-            "onFailure": "continue"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell|Read|NotebookRead|Grep|Glob|mcp__pencil__execute",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "stack-guard",
-            "args": ["hook", "claude", "pre-tool-use"],
-            "timeout": 5,
-            "onFailure": "continue"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -104,29 +80,6 @@ exec chezmoi execute-template --with-stdin '
       }
     ],
     "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "stack",
-            "args": ["hook", "claude", "session-start"],
-            "timeout": 60,
-            "onFailure": "continue"
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "stack",
-            "args": ["hook", "claude", "session-start-references"],
-            "timeout": 10,
-            "onFailure": "continue"
-          }
-        ]
-      },
       {
         "hooks": [
           {

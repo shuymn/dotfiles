@@ -20,12 +20,16 @@ install_skills() {
 	missing=
 	for name in "$@"; do
 		desired_skills="$desired_skills $name"
+		if [ -e "$claude_dir/$name" ] && [ ! -L "$claude_dir/$name" ]; then
+			# Retire legacy plain directories migrated from chezmoi to skills-managed symlinks.
+			rm -rf "$claude_dir/$name"
+		fi
 		if [ ! -e "$agents_dir/$name" ]; then
 			missing="$missing $name"
 		elif [ ! -e "$claude_dir/$name" ]; then
 			# Relink locally; reinstalling would replace the shared copy.
 			mkdir -p "$claude_dir"
-			ln -s "../../.agents/skills/$name" "$claude_dir/$name"
+			ln -sfn "../../.agents/skills/$name" "$claude_dir/$name"
 		fi
 	done
 	[ -n "$missing" ] || return 0
@@ -75,8 +79,7 @@ prune_skills() {
 }
 
 install_skills shuymn/skills \
-	commit create-pr extensible-by-design simplify triage-review
-install_skills mattpocock/skills writing-for-agents
+	commit create-pr extensible-by-design public-text reframe simplify toolchain triage-review
 install_skills cloudflare/security-audit-skill security-audit
 prune_skills
 
