@@ -99,20 +99,20 @@ checksum = "sha256:b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609c
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip"
 
 [[tools.claude]]
-version = "2.1.347"
+version = "2.1.348"
 backend = "aqua:anthropics/claude-code"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:d80db2dba58bf15b0860b4f003581a3ad7e102e64932140b26be7711c91fd462"
+checksum = "sha256:cbad4fd9a2d657e8af899831a7259fae24016aa88c3c8ccd0f67059c1fcfb42d"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.347/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/880671366"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886125554"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:1a4aa87e2f80de662363c4e05162f1603674abf5a8baa65667671839dacd8d3d"
+checksum = "sha256:59601100a0dbede790391cdd605366999dec6e25c66eec60217b3512c1d90bf8"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.347/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/880668771"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886122228"
 
 [[tools."github:Songmu/maltmill"]]
 version = "1.5.0"
@@ -194,20 +194,20 @@ url = "https://github.com/gokcehan/lf/releases/download/r42/lf-darwin-arm64.tar.
 url_api = "https://api.github.com/repos/gokcehan/lf/releases/assets/496377683"
 
 [[tools."github:google-antigravity/antigravity-cli"]]
-version = "1.5.30"
+version = "1.5.31"
 backend = "github:google-antigravity/antigravity-cli"
 
 [tools."github:google-antigravity/antigravity-cli"."platforms.linux-x64"]
-checksum = "sha256:716f4af3c71492cb6b42a71bce39cce7f861c301f6919ba5348c295adb036060"
+checksum = "sha256:5aa8b7ef5fe9c5d008bfceeb9db6ad9519f5a4be4b32d15711e5991e9138d076"
 checksum_source = "mise-versions"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.30/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/869181953"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.31/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/882742132"
 
 [tools."github:google-antigravity/antigravity-cli"."platforms.macos-arm64"]
-checksum = "sha256:c211043dbfdc7883dd93be668cddb0677fb95ddfeaeb5a14a732016c8755bb5e"
+checksum = "sha256:34752db78cee0e846f225385ed9d8d5db021a06c106758638b778fdccdd65d51"
 checksum_source = "mise-versions"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.30/agy_cli_mac_arm64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/869182318"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.31/agy_cli_mac_arm64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/882742637"
 
 [[tools."github:k1LoW/git-wt"]]
 version = "0.30.0"
@@ -256,19 +256,19 @@ url = "https://github.com/k1LoW/roots/releases/download/v0.4.2/roots_v0.4.2_darw
 url_api = "https://api.github.com/repos/k1LoW/roots/releases/assets/597380084"
 
 [[tools."github:shuymn/capsule"]]
-version = "1.2.0"
+version = "1.3.1"
 backend = "github:shuymn/capsule"
 
 [tools."github:shuymn/capsule"."platforms.linux-x64"]
-checksum = "sha256:569b1d0535baa7617f88e09450d8af5a84b6b576d4bb0ffb22572c9db5c27ef2"
-url = "https://github.com/shuymn/capsule/releases/download/v1.2.0/capsule-v1.2.0-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/shuymn/capsule/releases/assets/707408228"
+checksum = "sha256:c1c935102c5d9c42a8feb8b050d05606912b839845a08caef5bd71e6352b2530"
+url = "https://github.com/shuymn/capsule/releases/download/v1.3.1/capsule-v1.3.1-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/shuymn/capsule/releases/assets/885703880"
 provenance = "github-attestations"
 
 [tools."github:shuymn/capsule"."platforms.macos-arm64"]
-checksum = "sha256:973263c19d05c27850e072b580b5c16e86851182930181152999091391694af8"
-url = "https://github.com/shuymn/capsule/releases/download/v1.2.0/capsule-v1.2.0-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/shuymn/capsule/releases/assets/707408225"
+checksum = "sha256:083360be82f0db7999f863412afedb452e2aa4644c4dd5d97d626f7b58473825"
+url = "https://github.com/shuymn/capsule/releases/download/v1.3.1/capsule-v1.3.1-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/shuymn/capsule/releases/assets/885703878"
 provenance = "github-attestations"
 
 [[tools."github:shuymn/kastty"]]
