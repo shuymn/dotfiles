@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797219053,
-        "narHash": "sha256-N064RuiJUbQF82g9ZOMJv/rABK6EaV9ovRrbqKNiwk0=",
+        "lastModified": 1797434572,
+        "narHash": "sha256-higJeHxwgbiT3SvpOH3KvJsbzHrW0CR3Lxa2I/um86I=",
         "owner": "babarot",
         "repo": "nur-packages",
-        "rev": "69f6f05fe159946381c01280f3d6dae4d4c38524",
+        "rev": "3330a10192486fc55c5314130dce56e62eb52ec6",
         "type": "github"
       },
       "original": {
