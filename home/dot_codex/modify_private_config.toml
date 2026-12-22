@@ -1,6 +1,11 @@
 # chezmoi:modify-template
 {{- $body := .chezmoi.stdin -}}
 {{- $config := fromToml $body -}}
+{{- $schema := regexFind "(?m)^#:schema[^\\r\\n]*" $body -}}
+{{- if $schema -}}
+{{-   $body = regexReplaceAll "(?m)^#:schema[^\\r\\n]*(?:\\r?\\n)?" $body "" -}}
+{{ $schema }}
+{{ end -}}
 {{- if not (hasKey $config "check_for_update_on_startup") -}}
 check_for_update_on_startup = false
 {{ end -}}

@@ -33,6 +33,21 @@ class CodexConfigTest(unittest.TestCase):
         self.assertIs(parsed["features"]["memories"], False)
         self.assertEqual(self.render(out), out)
 
+    def test_schema_directive_stays_first_line(self):
+        schema = "#:schema https://developers.openai.com/codex/config-schema.json"
+        fresh = self.render(f'{schema}\n\nmodel = "gpt-6.3-astra"\n')
+        self.assertEqual(fresh.splitlines()[0], schema)
+        self.assertEqual(fresh.count("#:schema"), 1)
+        self.assertEqual(self.render(fresh), fresh)
+
+        misordered = self.render(
+            f"check_for_update_on_startup = false\n{schema}\n\n[features]\nmemories = false\n"
+        )
+        self.assertEqual(misordered.splitlines()[0], schema)
+        self.assertEqual(misordered.count("#:schema"), 1)
+        self.assertIs(tomllib.loads(misordered)["check_for_update_on_startup"], False)
+        self.assertEqual(self.render(misordered), misordered)
+
     def test_overrides_memories_true_in_features_table_only(self):
         existing = (
             'model = "gpt-6.3-astra"\n'
