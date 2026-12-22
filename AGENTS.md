@@ -45,7 +45,7 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 
 | Change | Required check or reference |
 | --- | --- |
-| `scripts/install-agents.sh`, Claude settings, or statusline | Run `uv run python -m unittest discover -s tests`. |
+| `scripts/install-agents.sh`, Claude/Codex settings, or statusline | Run `uv run python -m unittest discover -s tests`. |
 | Migrating unmanaged global CLIs | Run `make audit-cli-path` first; use PATH evidence to choose ownership. |
 | Adding or renaming mise tools | Run `mise lock` in `home/dot_config/mise`. |
 | Homebrew taps, formulae, or casks | Run `make check-brew`. |

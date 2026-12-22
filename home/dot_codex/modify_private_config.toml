@@ -1,0 +1,26 @@
+# chezmoi:modify-template
+{{- $body := .chezmoi.stdin -}}
+{{- $config := fromToml $body -}}
+{{- if not (hasKey $config "check_for_update_on_startup") -}}
+check_for_update_on_startup = false
+{{ end -}}
+{{- if not (hasKey $config "tool_output_token_limit") -}}
+tool_output_token_limit = 7000
+{{ end -}}
+{{- if not (hasKey $config "tui") -}}
+tui.status_line = ["model-with-reasoning", "project-root", "git-branch", "context-used", "five-hour-limit", "weekly-limit", "context-window-size"]
+{{ end -}}
+{{- if not (hasKey $config "features") -}}
+features.memories = false
+{{ else -}}
+{{-   $features := get $config "features" -}}
+{{-   if hasKey $features "memories" -}}
+{{-     $body = regexReplaceAll "(?m)^([ \\t]*features\\.memories[ \\t]*=[ \\t]*)(?:true|false)([ \\t]*(?:#.*)?)$" $body "${1}false${2}" -}}
+{{-     $body = regexReplaceAll "(?m)^(\\[features\\][ \\t]*(?:#.*)?\\r?\\n(?:[ \\t]*(?:[^\\[\\s\\r\\n][^\\r\\n]*)?\\r?\\n)*?[ \\t]*memories[ \\t]*=[ \\t]*)(?:true|false)([ \\t]*(?:#.*)?)$" $body "${1}false${2}" -}}
+{{-   else if regexMatch "(?m)^\\[features\\][ \\t]*(?:#.*)?$" $body -}}
+{{-     $body = regexReplaceAll "(?m)^(\\[features\\][ \\t]*(?:#.*)?)$" $body "${1}\nmemories = false" -}}
+{{-   else -}}
+features.memories = false
+{{   end -}}
+{{- end -}}
+{{- $body -}}
