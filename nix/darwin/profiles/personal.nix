@@ -1,8 +1,5 @@
 {
   homebrew = {
-    brews = [
-      "cliproxyapi"
-    ];
     casks = [
       "cherry-studio"
       "discord"
