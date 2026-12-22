@@ -127,24 +127,10 @@ comp_location() {
   echo "$out"
 }
 
-# Mark uncommitted auto-memory edits when the project's memory directory is git-tracked
-comp_pending() {
-  local root=$1
-  if [ -n "$root" ]; then
-    local mem="$HOME/.claude/projects/${root//[^a-zA-Z0-9]/-}/memory"
-    if [ -d "$mem/.git" ] && [ -n "$(git -C "$mem" status --porcelain 2>/dev/null)" ]; then
-      PARTS+="${SEP}${YELLOW}✎ memory${R}"
-    fi
-  fi
-}
-
 # ── Main ─────────────────────────────────────────────────────────
 
 INPUT=$(cat)
 PARTS="$(comp_location)"
-# Worktrees share the main checkout's memory, so resolve the root from the common git dir
-common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
-comp_pending "${common:+${common%/.git}}"
 
 append_dot "ctx" ".context_window.used_percentage" 80 30
 append_rate "5h" ".rate_limits.five_hour"

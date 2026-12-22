@@ -61,24 +61,17 @@ class StatuslineTest(unittest.TestCase):
         ).stdout
         return strip_ansi(out).split(" | ")
 
-    def memory_dir(self):
+    def test_clean_repo_renders_without_legacy_memory_or_cycle_segments(self):
         key = re.sub(r"[^a-zA-Z0-9]", "-", str(self.work))
         mem = self.home / ".claude/projects" / key / "memory"
         mem.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "-C", str(mem), "init", "-q"], check=True)
-        return mem
+        (mem / "MEMORY.md").write_text("note\n")
 
-    def test_clean_repo_renders_without_pending_or_cycle_segments(self):
         parts = self.run_statusline()
         self.assertTrue(any("repo" in p and "via" in p for p in parts), parts)
         self.assertTrue(any(p.startswith("ctx ") for p in parts), parts)
         self.assertFalse(any(p.startswith("✎") or p.startswith("cycle") for p in parts), parts)
-
-    def test_dirty_memory_git_repo_shows_pending_memory_mark(self):
-        mem = self.memory_dir()
-        (mem / "MEMORY.md").write_text("note\n")
-        parts = self.run_statusline()
-        self.assertIn("✎ memory", parts)
 
 
 if __name__ == "__main__":

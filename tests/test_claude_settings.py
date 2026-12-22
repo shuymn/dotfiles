@@ -106,6 +106,7 @@ class SettingsTest(unittest.TestCase):
         local_hook = {"matcher": "Read", "hooks": [{"type": "command", "command": "local-hook.sh"}]}
         existing = {
             "model": "sonnet",
+            "autoMemoryEnabled": True,
             "localOnly": {"keep": True},
             "permissions": {"additionalDirectories": ["/srv/shared"]},
             "hooks": {"PostToolUse": [local_hook], "Notification": [local_hook]},
@@ -114,6 +115,7 @@ class SettingsTest(unittest.TestCase):
         self.assert_hooks(out["hooks"])
         # The template owns the whole hooks key: local hooks are replaced, not merged.
         self.assertEqual(out["hooks"], managed_hooks())
+        self.assertIs(out["autoMemoryEnabled"], False)
         self.assertEqual((out["model"], out["localOnly"]), ("sonnet", {"keep": True}))
         self.assertEqual(out["permissions"]["additionalDirectories"], ["/srv/shared"])
         self.assertEqual(out["permissions"]["allow"], ["mcp__pencil"])

@@ -143,6 +143,7 @@ exec chezmoi execute-template --with-stdin '
   },
   "language": "Japanese",
   "alwaysThinkingEnabled": true,
+  "autoMemoryEnabled": false,
   "worktree": {
     "baseRef": "fresh"
   }
@@ -200,7 +201,7 @@ exec chezmoi execute-template --with-stdin '
 {{-   $permissions = get $settings "permissions" -}}
 {{- end -}}
 {{- $_ := set $settings "permissions" (mustMergeOverwrite $permissions (get $managed "permissions")) -}}
-{{- range $key := list "hooks" "statusLine" "attribution" "language" "alwaysThinkingEnabled" -}}
+{{- range $key := list "hooks" "statusLine" "attribution" "language" "alwaysThinkingEnabled" "autoMemoryEnabled" -}}
 {{-   $_ := set $settings $key (get $managed $key) -}}
 {{- end -}}
 {{- /* cardinal hooks only where cardinal is on PATH; the next apply after installing it adds them. */ -}}
