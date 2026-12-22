@@ -39,6 +39,7 @@ cmd=$1
 shift
 agents_dir="$HOME/.agents/skills"
 claude_dir="$HOME/.claude/skills"
+gemini_dir="$HOME/.gemini/config/skills"
 lock_file="$HOME/.agents/.skill-lock.json"
 
 case "$cmd" in
@@ -48,12 +49,13 @@ add)
 	source=$1
 	shift
 	shift # -s
-	mkdir -p "$agents_dir" "$claude_dir"
+	mkdir -p "$agents_dir" "$claude_dir" "$gemini_dir"
 	[ -f "$lock_file" ] || printf '{"version":3,"skills":{}}\\n' > "$lock_file"
 	while [ $# -gt 0 ] && [ "$1" != "-a" ]; do
 		name=$1
 		mkdir -p "$agents_dir/$name"
 		ln -sfn "../../.agents/skills/$name" "$claude_dir/$name"
+		ln -sfn "../../../.agents/skills/$name" "$gemini_dir/$name"
 		tmp=$(mktemp)
 		jq --arg n "$name" --arg s "$source" '.skills[$n] = {"source": $s}' "$lock_file" > "$tmp"
 		mv "$tmp" "$lock_file"
@@ -155,6 +157,7 @@ class InstallAgentsTests(unittest.TestCase):
         for name in (*DECLARED_SKILLS, *extra_locked):
             (agents_dir / name).mkdir(exist_ok=True)
             self.symlink(f".claude/skills/{name}", f"../../.agents/skills/{name}")
+            self.symlink(f".gemini/config/skills/{name}", f"../../../.agents/skills/{name}")
             lock["skills"][name] = {"source": "example/skills"}
         (self.home / ".agents/.skill-lock.json").write_text(json.dumps(lock))
 
@@ -177,7 +180,7 @@ class InstallAgentsTests(unittest.TestCase):
         self.seed_declared(extra_locked=("grilling", "modern-web-guidance"))
         # Untracked shared skill (e.g. rex or local copy) must remain untouched.
         (self.home / ".agents/skills/local-custom").mkdir()
-        gemini_link = self.symlink(".gemini/config/skills/grilling", "../../../.agents/skills/grilling")
+        gemini_link = self.home / ".gemini/config/skills/grilling"
         pi_link = self.symlink(".pi/agent/skills/grilling", "../../../.agents/skills/grilling")
 
         result = self.run_script()
@@ -192,6 +195,7 @@ class InstallAgentsTests(unittest.TestCase):
         for name in DECLARED_SKILLS:
             self.assertTrue((self.home / ".agents/skills" / name).is_dir())
             self.assertTrue((self.home / ".claude/skills" / name).is_symlink())
+            self.assertTrue((self.home / ".gemini/config/skills" / name).is_symlink())
         self.assertTrue((self.home / ".agents/skills/rex").is_dir())
         self.assertTrue((self.home / ".agents/skills/local-custom").is_dir())
 
@@ -224,21 +228,27 @@ class InstallAgentsTests(unittest.TestCase):
 
     def test_installs_missing_and_relinks_claude_skill(self):
         self.seed_declared()
-        first, second = DECLARED_SKILLS[:2]
+        first, second, third = DECLARED_SKILLS[:3]
         shutil.rmtree(self.home / ".agents/skills" / first)
         (self.home / ".claude/skills" / first).unlink()
+        (self.home / ".gemini/config/skills" / first).unlink()
         (self.home / ".claude/skills" / second).unlink()
+        (self.home / ".gemini/config/skills" / third).unlink()
 
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
 
         self.assertTrue((self.home / ".agents/skills" / first).is_dir())
         self.assertTrue((self.home / ".claude/skills" / first).is_symlink())
-        self.assertTrue((self.home / ".claude/skills" / second).is_symlink())
+        self.assertTrue((self.home / ".gemini/config/skills" / first).is_symlink())
+        self.assertEqual(os.readlink(self.home / ".claude/skills" / second), f"../../.agents/skills/{second}")
+        self.assertEqual(os.readlink(self.home / ".gemini/config/skills" / third), f"../../../.agents/skills/{third}")
         self.assertEqual(len(self.read_log()), 1)
         self.assertTrue(self.read_log()[0].startswith("add -g "))
+        self.assertIn("-a claude-code codex pi antigravity", self.read_log()[0])
         self.assertIn(first, self.read_log()[0])
         self.assertNotIn(second, self.read_log()[0])
+        self.assertNotIn(third, self.read_log()[0])
 
     def test_migrates_legacy_plain_directory_in_claude_skills_to_symlink(self):
         self.seed_declared()

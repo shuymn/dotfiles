@@ -10,33 +10,42 @@ set -eu
 agents_dir="$HOME/.agents/skills"
 lock_file="$HOME/.agents/.skill-lock.json"
 claude_dir="$HOME/.claude/skills"
+gemini_dir="$HOME/.gemini/config/skills"
 desired_skills=
 
 # install_skills <source> <name>...: install the named skills that lack the
-# shared copy or the Claude Code link, for Claude Code, Codex, and pi.
+# shared copy or an agent link, for Claude Code, Codex, pi, and Antigravity.
 install_skills() {
 	source=$1
 	shift
 	missing=
 	for name in "$@"; do
 		desired_skills="$desired_skills $name"
-		if [ -e "$claude_dir/$name" ] && [ ! -L "$claude_dir/$name" ]; then
-			# Retire legacy plain directories migrated from chezmoi to skills-managed symlinks.
-			rm -rf "$claude_dir/$name"
-		fi
+		for dir in "$claude_dir" "$gemini_dir"; do
+			if [ -e "$dir/$name" ] && [ ! -L "$dir/$name" ]; then
+				# Retire legacy plain directories migrated to skills-managed symlinks.
+				rm -rf "${dir:?}/${name:?}"
+			fi
+		done
 		if [ ! -e "$agents_dir/$name" ]; then
 			missing="$missing $name"
-		elif [ ! -e "$claude_dir/$name" ]; then
-			# Relink locally; reinstalling would replace the shared copy.
-			mkdir -p "$claude_dir"
-			ln -sfn "../../.agents/skills/$name" "$claude_dir/$name"
+		else
+			if [ ! -e "$claude_dir/$name" ]; then
+				# Relink locally; reinstalling would replace the shared copy.
+				mkdir -p "$claude_dir"
+				ln -sfn "../../.agents/skills/$name" "$claude_dir/$name"
+			fi
+			if [ ! -e "$gemini_dir/$name" ]; then
+				mkdir -p "$gemini_dir"
+				ln -sfn "../../../.agents/skills/$name" "$gemini_dir/$name"
+			fi
 		fi
 	done
 	[ -n "$missing" ] || return 0
 	# shellcheck disable=SC2086 # $missing is a word list
-	skills add -g "$source" -s $missing -a claude-code codex pi -y
+	skills add -g "$source" -s $missing -a claude-code codex pi antigravity -y
 	for name in $missing; do
-		if [ ! -e "$agents_dir/$name" ] || [ ! -e "$claude_dir/$name" ]; then
+		if [ ! -e "$agents_dir/$name" ] || [ ! -e "$claude_dir/$name" ] || [ ! -e "$gemini_dir/$name" ]; then
 			echo "install-agents: $name from $source is still missing" >&2
 			exit 1
 		fi
@@ -59,7 +68,9 @@ prune_skills() {
 			# shellcheck disable=SC2086 # $stale is a word list
 			skills remove -g $stale -y
 			for name in $stale; do
-				if [ -e "$agents_dir/$name" ] || [ -L "$agents_dir/$name" ] || [ -e "$claude_dir/$name" ]; then
+				if [ -e "$agents_dir/$name" ] || [ -L "$agents_dir/$name" ] ||
+					[ -e "$claude_dir/$name" ] || [ -L "$claude_dir/$name" ] ||
+					[ -e "$gemini_dir/$name" ] || [ -L "$gemini_dir/$name" ]; then
 					echo "install-agents: $name is still present after removal" >&2
 					exit 1
 				fi

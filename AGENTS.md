@@ -38,8 +38,8 @@ This is one person's dotfiles for their own Macs. Prefer built-in tool features 
 
 ### Agent Configuration Ownership
 
-- Shared global agent guidelines live in `home/.chezmoitemplates/agents/AGENTS.md` and render into `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.pi/agent/AGENTS.md`.
-- Shared portable skills live in `shuymn/skills` and are synced/pruned across Claude Code, Codex, and pi by `scripts/install-agents.sh` (`make agents`). Do not manage copies of `shuymn/skills` entries under `home/dot_claude/skills/**`; retiring a formerly chezmoi-managed file still needs a `home/.chezmoiremove` line unless another installer (`make agents`) owns that target path.
+- Shared global agent guidelines live in `home/.chezmoitemplates/agents/AGENTS.md` and render into `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`, and `~/.pi/agent/AGENTS.md`.
+- Shared portable skills live in `shuymn/skills` and are synced/pruned across Claude Code, Codex, pi, and Antigravity by `scripts/install-agents.sh` (`make agents`). Do not manage copies of `shuymn/skills` entries under `home/dot_claude/skills/**`; retiring a formerly chezmoi-managed file still needs a `home/.chezmoiremove` line unless another installer (`make agents`) owns that target path.
 
 ### Change-Specific Validation
 
