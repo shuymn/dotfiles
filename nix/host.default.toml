@@ -9,8 +9,9 @@ role = "minimal"
 
 # Optional: screen names as `flashspace list-displays` prints them (an app without a
 # localization sees the English name, e.g. "Built-in Retina Display"), for the FlashSpace seed.
-# Leave main empty to use whichever display is not the secondary one: with two
-# displays connected, Hammerspoon moves the main workspaces there.
+# With main empty and exactly two displays, Hammerspoon puts workspaces 6–10
+# on secondary (or secondaryFallback if disconnected) and 1–5 on the other.
 # [displays]
-# main = "Built-in Display"
-# secondary = "External Display"
+# main = ""
+# secondary = "Built-in Retina Display"
+# secondaryFallback = "External Display"

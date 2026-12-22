@@ -25,6 +25,7 @@ homeProfiles = {{ (index $roles $role).home | toJson }}
 [data.displays]
 main = {{ dig "displays" "main" "" $host | quote }}
 secondary = {{ dig "displays" "secondary" "" $host | quote }}
+secondaryFallback = {{ dig "displays" "secondaryFallback" "" $host | quote }}
 
 [age]
 identity = "~/.config/age/key.txt"

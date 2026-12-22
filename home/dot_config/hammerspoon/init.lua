@@ -6,6 +6,7 @@
 
 -- `hs` CLI access (Hammerspoon.app/Contents/Frameworks/hs/hs), e.g. to reload.
 require("hs.ipc")
+local workspaceDisplays = require("workspace_displays")
 
 hs.window.animationDuration = 0
 
@@ -18,7 +19,6 @@ local FLASHSPACE_DIR = os.getenv("HOME") .. "/.config/flashspace"
 local FLASHSPACE_PROFILES = FLASHSPACE_DIR .. "/profiles.json"
 local FLASHSPACE_BUNDLE = "pl.wojciechkulik.FlashSpace"
 local FLASHSPACE_PLIST = os.getenv("HOME") .. "/Library/Preferences/" .. FLASHSPACE_BUNDLE .. ".plist"
--- host.toml [displays] (rendered by chezmoi); see followMainDisplay.
 local DISPLAYS_FILE = os.getenv("HOME") .. "/.config/hammerspoon/displays.json"
 -- FlashSpace's CLI socket is not ready the moment the app launches.
 local FLASHSPACE_READY_SECONDS = 3
@@ -84,7 +84,7 @@ end
 
 local orderedApps = {} -- APPS entries currently assigned, in APPS order
 local workspaceOf = {} -- bundle ID -> workspace name, for those entries only
-local displayOf = {} -- workspace name -> display name
+local savedDisplays, displayTargets = {}, {}
 
 local function selectProfile(profiles)
 	local prefs = hs.plist.read(FLASHSPACE_PLIST)
@@ -99,42 +99,19 @@ local function selectProfile(profiles)
 	return profiles[1]
 end
 
--- With [displays].main empty and secondary set, the main display is whichever one is not
--- the secondary: when exactly two displays are connected and one is the secondary, every
--- workspace not saved on the secondary is moved to the other one. With one display
--- FlashSpace already shows every workspace there; three or more are left alone. The
--- update rewrites profiles.json, which reloads assignments and finds nothing left to move.
--- displays.json is read on every call so a later chezmoi apply takes effect without a reload.
-local movingTo = {} -- workspace -> display of an update still running
-local function followMainDisplay(displays)
+local movingTo = {}
+local function syncDisplays(displays)
 	local config = hs.fs.attributes(DISPLAYS_FILE) and hs.json.read(DISPLAYS_FILE)
-	if type(config) ~= "table" then
-		return
+	local names = {}
+	for i, screen in ipairs(hs.screen.allScreens()) do
+		names[i] = screen:name() or ""
 	end
-	local secondary = config.secondary
-	if (config.main or "") ~= "" or type(secondary) ~= "string" or secondary == "" then
-		return
-	end
-	local screens = hs.screen.allScreens()
-	if #screens ~= 2 then
-		return
-	end
-	local main, hasSecondary
-	for _, screen in ipairs(screens) do
-		if screen:name() == secondary then
-			hasSecondary = true
-		else
-			main = screen:name()
-		end
-	end
-	if not hasSecondary or not main or main == "" then
-		return
-	end
-	for workspace, saved in pairs(displays) do
-		if saved ~= secondary and saved ~= main and movingTo[workspace] ~= main then
-			movingTo[workspace] = main
-			runAsync(FLASHSPACE, { "update-workspace", "--workspace", workspace, "--display", main }, function(code, output)
-				if movingTo[workspace] == main then
+	local targets, changes = workspaceDisplays(config, names, displays)
+	for workspace, target in pairs(changes) do
+		if movingTo[workspace] ~= target then
+			movingTo[workspace] = target
+			runAsync(FLASHSPACE, { "update-workspace", "--workspace", workspace, "--display", target }, function(code, output)
+				if movingTo[workspace] == target then
 					movingTo[workspace] = nil
 				end
 				if code ~= 0 then
@@ -143,6 +120,7 @@ local function followMainDisplay(displays)
 			end)
 		end
 	end
+	return targets
 end
 
 local loadAssignments
@@ -198,24 +176,27 @@ loadAssignments = function()
 		end
 	end
 
-	orderedApps, workspaceOf, displayOf = apps, workspaces, displays
-	followMainDisplay(displays)
+	orderedApps, workspaceOf, savedDisplays = apps, workspaces, displays
+	displayTargets = syncDisplays(displays)
 	syncWatchers()
 	scheduleTile()
 end
 
-local function connectedScreen(name)
+local function screensByName()
+	local screens = {}
 	for _, screen in ipairs(hs.screen.allScreens()) do
-		if screen:name() == name then
-			return screen
+		local name = screen:name()
+		if name and not screens[name] then
+			screens[name] = screen
 		end
 	end
+	return screens
 end
 
 -- A display FlashSpace names but that is not connected means the focused one, as in
 -- FlashSpace itself.
 local function screenNamed(name)
-	return connectedScreen(name) or hs.screen.mainScreen()
+	return screensByName()[name] or hs.screen.mainScreen()
 end
 
 -- Frames ------------------------------------------------------------------------------
@@ -374,22 +355,22 @@ local function tileAll()
 		end
 		-- Active workspaces whose display is unknown or gone (e.g. just unplugged) are
 		-- left alone rather than piled onto the focused display.
-		local showing, claimed, skipped = {}, {}, {}
+		local screens = screensByName()
+		local active, claimed, showing = {}, {}, {}
 		for line in lines(output) do
 			local workspace, display = line:match("^([^,]+),([^,]*)")
-			if workspace and connectedScreen(display) then
-				showing[workspace] = display
-				claimed[display] = true
-			elseif workspace then
-				skipped[workspace] = true
+			if workspace then
+				active[workspace] = true
+				display = displayTargets[workspace] or display
+				if screens[display] then
+					showing[workspace] = display
+					claimed[display] = true
+				end
 			end
 		end
-		-- With one display FlashSpace puts every workspace there, whatever display is saved.
-		local screens = hs.screen.allScreens()
-		local only = #screens == 1 and screens[1]:name()
-		for workspace, saved in pairs(displayOf) do
-			local display = only or saved
-			if not claimed[display] and not showing[workspace] and not skipped[workspace] and connectedScreen(display) then
+		for workspace, saved in pairs(savedDisplays) do
+			local display = displayTargets[workspace] or saved
+			if not active[workspace] and not claimed[display] and screens[display] then
 				showing[workspace] = display
 			end
 		end
