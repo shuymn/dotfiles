@@ -55,4 +55,6 @@ claude = "2"
 "github:google-antigravity/antigravity-cli" = { version = "1", bin = "agy" }
 "npm:@earendil-works/pi-coding-agent" = "1"
 "npm:skills" = "1"
+# Cloudflare ships cf only on npm (no release binaries); its bin runs on node.
+"npm:cf" = "1"
 "pipx:tavily-cli" = "0"

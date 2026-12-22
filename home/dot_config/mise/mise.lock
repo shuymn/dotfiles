@@ -434,6 +434,10 @@ backend = "npm:@earendil-works/pi-coding-agent"
 version = "0.179.0"
 backend = "npm:@openai/codex"
 
+[[tools."npm:cf"]]
+version = "1.1.0"
+backend = "npm:cf"
+
 [[tools."npm:skills"]]
 version = "1.11.0"
 backend = "npm:skills"
