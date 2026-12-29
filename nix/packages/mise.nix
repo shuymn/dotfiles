@@ -10,8 +10,8 @@
 
 let
   # Renovate moves the tag and the digest of the release asset together.
-  tag = "v2026.12.18";
-  sha256 = "f150c7a0dd4ae3fe45515fc341afba7bd783990e71a72323e80db7bd8e481e33";
+  tag = "v2026.12.20";
+  sha256 = "5acb1f105fadf7ac29fd6f7fa221db5fd36c0e4e891d09f90b73442ecf37006b";
 in
 stdenvNoCC.mkDerivation {
   pname = "mise";
