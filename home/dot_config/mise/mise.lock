@@ -150,19 +150,19 @@ url = "https://github.com/ast-grep/ast-grep/releases/download/0.51.4/app-aarch64
 url_api = "https://api.github.com/repos/ast-grep/ast-grep/releases/assets/871895237"
 
 [[tools."github:babarot/gh-infra"]]
-version = "0.26.0"
+version = "0.26.1"
 backend = "github:babarot/gh-infra"
 
 [tools."github:babarot/gh-infra"."platforms.linux-x64"]
-checksum = "sha256:61fb597f5a126ae234f3a396bad983ec31c1f0ae1df57e322a5b497fba0de0af"
-url = "https://github.com/babarot/gh-infra/releases/download/v0.26.0/gh-infra_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/babarot/gh-infra/releases/assets/938086957"
+checksum = "sha256:3e5ac925220bba62d6f66217f541b5dd341737322657a549646bfe7760b736f0"
+url = "https://github.com/babarot/gh-infra/releases/download/v0.26.1/gh-infra_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/babarot/gh-infra/releases/assets/961730585"
 provenance = "github-attestations"
 
 [tools."github:babarot/gh-infra"."platforms.macos-arm64"]
-checksum = "sha256:74e4e2ba20d5fe23fa268e6df539394457fa65947c1aa8408b74648d937abc69"
-url = "https://github.com/babarot/gh-infra/releases/download/v0.26.0/gh-infra_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/babarot/gh-infra/releases/assets/938087033"
+checksum = "sha256:4d37ac55d02a98165d545f70f089f844722ee10ad8df723eb1c858a86d54e66e"
+url = "https://github.com/babarot/gh-infra/releases/download/v0.26.1/gh-infra_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/babarot/gh-infra/releases/assets/961730623"
 provenance = "github-attestations"
 
 [[tools."github:go-task/task"]]
